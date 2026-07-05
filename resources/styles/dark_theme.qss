@@ -1,0 +1,911 @@
+/* ============================================
+   RUPIE Messenger — Dark Theme
+   Стиль в духе Discord / Telegram Desktop
+   ============================================ */
+
+/* ==================== ГЛОБАЛЬНЫЕ СТИЛИ ==================== */
+
+QWidget {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    font-family: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+}
+
+QMainWindow {
+    background-color: #1e1e1e;
+}
+
+QDialog {
+    background-color: #1e1e1e;
+}
+
+/* ==================== КНОПКИ ==================== */
+
+QPushButton {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 8px 16px;
+    color: #ffffff;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+QPushButton:hover {
+    background-color: #3d3d3d;
+    border: 1px solid #4d4d4d;
+}
+
+QPushButton:pressed {
+    background-color: #2a82da;
+    border: 1px solid #2a82da;
+}
+
+QPushButton:disabled {
+    background-color: #252525;
+    border: 1px solid #2d2d2d;
+    color: #555555;
+}
+
+QPushButton:flat {
+    background-color: transparent;
+    border: none;
+}
+
+QPushButton:flat:hover {
+    background-color: #2d2d2d;
+}
+
+/* Кнопка "Отправить" (круглая, синяя) */
+QPushButton#sendBtn {
+    background-color: #2a82da;
+    border: none;
+    border-radius: 25px;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QPushButton#sendBtn:hover {
+    background-color: #3a92ea;
+}
+
+QPushButton#sendBtn:pressed {
+    background-color: #1a72ca;
+}
+
+QPushButton#sendBtn:disabled {
+    background-color: #555555;
+}
+
+/* Кнопка "Добавить контакт" (синяя, жирная) */
+QPushButton#addContactBtn {
+    background-color: #2a82da;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QPushButton#addContactBtn:hover {
+    background-color: #3a92ea;
+}
+
+QPushButton#addContactBtn:pressed {
+    background-color: #1a72ca;
+}
+
+/* Кнопка "Выйти" (красная) */
+QPushButton#logoutBtn {
+    background-color: #f44336;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+QPushButton#logoutBtn:hover {
+    background-color: #e53935;
+}
+
+QPushButton#logoutBtn:pressed {
+    background-color: #d32f2f;
+}
+
+/* Кнопка "Очистить кэш" (оранжевая) */
+QPushButton#clearCacheBtn {
+    background-color: #ff9800;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+QPushButton#clearCacheBtn:hover {
+    background-color: #fb8c00;
+}
+
+/* Кнопка "Удалить сессию" (красная) */
+QPushButton#deleteSessionBtn {
+    background-color: #f44336;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+QPushButton#deleteSessionBtn:hover {
+    background-color: #e53935;
+}
+
+/* Кнопка "Сохранить" (синяя, жирная) */
+QPushButton#saveBtn {
+    background-color: #2a82da;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+QPushButton#saveBtn:hover {
+    background-color: #3a92ea;
+}
+
+/* ==================== ПОЛЯ ВВОДА ==================== */
+
+QLineEdit {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-size: 13px;
+    selection-background-color: #2a82da;
+    selection-color: #ffffff;
+}
+
+QLineEdit:focus {
+    border: 1px solid #2a82da;
+}
+
+QLineEdit:disabled {
+    background-color: #252525;
+    border: 1px solid #2d2d2d;
+    color: #555555;
+}
+
+QLineEdit:read-only {
+    background-color: #252525;
+}
+
+QLineEdit::placeholder {
+    color: #888888;
+}
+
+QTextEdit {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 8px;
+    color: #ffffff;
+    font-size: 14px;
+    selection-background-color: #2a82da;
+    selection-color: #ffffff;
+}
+
+QTextEdit:focus {
+    border: 1px solid #2a82da;
+}
+
+QTextEdit:disabled {
+    background-color: #252525;
+    color: #555555;
+}
+
+/* ==================== МЕТКИ ==================== */
+
+QLabel {
+    color: #ffffff;
+    background-color: transparent;
+    border: none;
+    padding: 0px;
+}
+
+QLabel#titleLabel {
+    font-size: 32px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QLabel#subtitleLabel {
+    font-size: 14px;
+    color: #888888;
+}
+
+QLabel#errorLabel {
+    color: #f44336;
+    font-size: 13px;
+}
+
+QLabel#statusLabel {
+    font-size: 11px;
+    color: #888888;
+}
+
+QLabel#onlineStatusLabel {
+    color: #4caf50;
+    font-size: 11px;
+}
+
+QLabel#offlineStatusLabel {
+    color: #888888;
+    font-size: 11px;
+}
+
+/* ==================== СПИСКИ ==================== */
+
+QListWidget {
+    background-color: #252525;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+QListWidget::item {
+    background-color: #252525;
+    border-bottom: 1px solid #2d2d2d;
+    padding: 10px;
+    color: #ffffff;
+}
+
+QListWidget::item:hover {
+    background-color: #2d2d2d;
+}
+
+QListWidget::item:selected {
+    background-color: #2a82da;
+    color: #ffffff;
+}
+
+QListWidget::item:selected:hover {
+    background-color: #3a92ea;
+}
+
+/* ==================== КОМБОБОКСЫ ==================== */
+
+QComboBox {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+QComboBox:hover {
+    border: 1px solid #2a82da;
+}
+
+QComboBox:focus {
+    border: 1px solid #2a82da;
+}
+
+QComboBox:disabled {
+    background-color: #252525;
+    color: #555555;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 30px;
+    background-color: transparent;
+}
+
+QComboBox::down-arrow {
+    image: none;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #ffffff;
+    margin-right: 10px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    color: #ffffff;
+    selection-background-color: #2a82da;
+    selection-color: #ffffff;
+    outline: none;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: 8px 12px;
+    background-color: #2d2d2d;
+}
+
+QComboBox QAbstractItemView::item:hover {
+    background-color: #3d3d3d;
+}
+
+QComboBox QAbstractItemView::item:selected {
+    background-color: #2a82da;
+}
+
+/* ==================== ЧЕКБОКСЫ ==================== */
+
+QCheckBox {
+    background-color: transparent;
+    color: #ffffff;
+    spacing: 8px;
+    font-size: 13px;
+}
+
+QCheckBox:disabled {
+    color: #555555;
+}
+
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #3d3d3d;
+    border-radius: 3px;
+    background-color: #2d2d2d;
+}
+
+QCheckBox::indicator:hover {
+    border: 2px solid #2a82da;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #2a82da;
+    border: 2px solid #2a82da;
+    image: none;
+}
+
+QCheckBox::indicator:checked:hover {
+    background-color: #3a92ea;
+    border: 2px solid #3a92ea;
+}
+
+QCheckBox::indicator:disabled {
+    background-color: #252525;
+    border: 2px solid #2d2d2d;
+}
+
+/* ==================== SPINBOX ==================== */
+
+QSpinBox {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 6px 10px;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+QSpinBox:hover {
+    border: 1px solid #2a82da;
+}
+
+QSpinBox:focus {
+    border: 1px solid #2a82da;
+}
+
+QSpinBox:disabled {
+    background-color: #252525;
+    color: #555555;
+}
+
+QSpinBox::up-button, QSpinBox::down-button {
+    background-color: transparent;
+    border: none;
+    width: 20px;
+}
+
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+    background-color: #3d3d3d;
+}
+
+QSpinBox::up-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid #ffffff;
+}
+
+QSpinBox::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #ffffff;
+}
+
+/* ==================== ПРОГРЕСС-БАР ==================== */
+
+QProgressBar {
+    background-color: #2d2d2d;
+    border: none;
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    font-size: 11px;
+}
+
+QProgressBar::chunk {
+    background-color: #2a82da;
+    border-radius: 2px;
+}
+
+/* Индетерминантный прогресс (спиннер) */
+QProgressBar:indeterminate {
+    background-color: transparent;
+}
+
+QProgressBar:indeterminate::chunk {
+    background-color: #2a82da;
+}
+
+/* ==================== СКРОЛЛБАР ==================== */
+
+QScrollBar:vertical {
+    background-color: #1e1e1e;
+    width: 10px;
+    margin: 0px;
+    border: none;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #3d3d3d;
+    min-height: 30px;
+    border-radius: 5px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #4d4d4d;
+}
+
+QScrollBar::handle:vertical:pressed {
+    background-color: #2a82da;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background-color: transparent;
+}
+
+QScrollBar:horizontal {
+    background-color: #1e1e1e;
+    height: 10px;
+    margin: 0px;
+    border: none;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #3d3d3d;
+    min-width: 30px;
+    border-radius: 5px;
+    margin: 2px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #4d4d4d;
+}
+
+QScrollBar::handle:horizontal:pressed {
+    background-color: #2a82da;
+}
+
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background-color: transparent;
+}
+
+/* ==================== РАЗДЕЛИТЕЛЬ (SPLITTER) ==================== */
+
+QSplitter::handle {
+    background-color: #3d3d3d;
+}
+
+QSplitter::handle:horizontal {
+    width: 1px;
+}
+
+QSplitter::handle:vertical {
+    height: 1px;
+}
+
+QSplitter::handle:hover {
+    background-color: #2a82da;
+}
+
+/* ==================== ГРУППЫ (GROUP BOX) ==================== */
+
+QGroupBox {
+    background-color: #252525;
+    border: 1px solid #3d3d3d;
+    border-radius: 8px;
+    margin-top: 12px;
+    padding-top: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 15px;
+    padding: 0 5px;
+    color: #ffffff;
+}
+
+/* ==================== МЕНЮ ==================== */
+
+QMenu {
+    background-color: #252525;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 8px 24px;
+    color: #ffffff;
+    font-size: 13px;
+    border-radius: 2px;
+}
+
+QMenu::item:selected {
+    background-color: #2a82da;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: #3d3d3d;
+    margin: 4px 8px;
+}
+
+QMenu::icon {
+    padding-left: 8px;
+}
+
+/* ==================== TOOLTIP ==================== */
+
+QToolTip {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 12px;
+    padding: 6px 10px;
+}
+
+/* ==================== TAB WIDGET ==================== */
+
+QTabWidget::pane {
+    background-color: #1e1e1e;
+    border: 1px solid #3d3d3d;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+}
+
+QTabBar::tab {
+    background-color: #252525;
+    border: 1px solid #3d3d3d;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    padding: 8px 16px;
+    color: #aaaaaa;
+    font-size: 13px;
+    margin-right: 2px;
+}
+
+QTabBar::tab:hover {
+    background-color: #2d2d2d;
+    color: #ffffff;
+}
+
+QTabBar::tab:selected {
+    background-color: #2a82da;
+    color: #ffffff;
+    border: 1px solid #2a82da;
+}
+
+/* ==================== STACKED WIDGET ==================== */
+
+QStackedWidget {
+    background-color: #1e1e1e;
+    border: none;
+}
+
+/* ==================== FRAME ==================== */
+
+QFrame {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame[frameShape="4"] { /* HLine */
+    color: #3d3d3d;
+    max-height: 1px;
+}
+
+QFrame[frameShape="5"] { /* VLine */
+    color: #3d3d3d;
+    max-width: 1px;
+}
+
+/* ==================== DOCK WIDGET ==================== */
+
+QDockWidget {
+    background-color: #1e1e1e;
+    border: 1px solid #3d3d3d;
+    titlebar-close-icon: none;
+    titlebar-normal-icon: none;
+}
+
+QDockWidget::title {
+    background-color: #252525;
+    padding: 8px;
+    text-align: left;
+}
+
+QDockWidget::close-button, QDockWidget::float-button {
+    background-color: transparent;
+    border: none;
+    padding: 4px;
+}
+
+QDockWidget::close-button:hover, QDockWidget::float-button:hover {
+    background-color: #2d2d2d;
+    border-radius: 2px;
+}
+
+/* ==================== STATUS BAR ==================== */
+
+QStatusBar {
+    background-color: #252525;
+    border-top: 1px solid #3d3d3d;
+    color: #aaaaaa;
+    font-size: 12px;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+/* ==================== TOOL BAR ==================== */
+
+QToolBar {
+    background-color: #252525;
+    border: none;
+    spacing: 4px;
+    padding: 4px;
+}
+
+QToolBar::separator {
+    width: 1px;
+    background-color: #3d3d3d;
+    margin: 4px 8px;
+}
+
+QToolButton {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px;
+    color: #ffffff;
+}
+
+QToolButton:hover {
+    background-color: #2d2d2d;
+    border: 1px solid #3d3d3d;
+}
+
+QToolButton:pressed {
+    background-color: #2a82da;
+    border: 1px solid #2a82da;
+}
+
+QToolButton:checked {
+    background-color: #2a82da;
+    border: 1px solid #2a82da;
+}
+
+/* ==================== MESSAGE BUBBLE (КАСТОМНЫЕ СТИЛИ) ==================== */
+
+/* Исходящее сообщение (синий пузырек) */
+QWidget#outgoingBubble {
+    background-color: #2a82da;
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+/* Входящее сообщение (серый пузырек) */
+QWidget#incomingBubble {
+    background-color: #2d2d2d;
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+/* Системное сообщение (центрированное, курсив) */
+QWidget#systemMessage {
+    background-color: #2d2d2d;
+    border-radius: 12px;
+    padding: 8px 16px;
+}
+
+QLabel#systemMessageLabel {
+    color: #888888;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* Время и статус под сообщением */
+QLabel#messageTimeLabel {
+    color: #888888;
+    font-size: 11px;
+}
+
+QLabel#messageStatusLabel {
+    font-size: 11px;
+}
+
+QLabel#messageStatusLabel[status="read"] {
+    color: #4fc3f7;
+}
+
+QLabel#messageStatusLabel[status="delivered"] {
+    color: #888888;
+}
+
+QLabel#messageStatusLabel[status="error"] {
+    color: #f44336;
+}
+
+/* ==================== CONTACT ITEM (КАСТОМНЫЕ СТИЛИ) ==================== */
+
+QWidget#contactItem {
+    background-color: transparent;
+}
+
+QWidget#contactItem:hover {
+    background-color: #2d2d2d;
+}
+
+QWidget#contactItem:selected {
+    background-color: #2a82da;
+}
+
+QLabel#contactNameLabel {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QLabel#contactPreviewLabel {
+    font-size: 13px;
+    color: #aaaaaa;
+}
+
+QLabel#contactTimeLabel {
+    font-size: 11px;
+    color: #888888;
+}
+
+QLabel#contactOnlineIndicator {
+    color: #4caf50;
+    font-size: 16px;
+}
+
+QLabel#contactOfflineIndicator {
+    color: #888888;
+    font-size: 16px;
+}
+
+QLabel#unreadBadge {
+    background-color: #f44336;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 6px;
+    min-width: 24px;
+    qproperty-alignment: AlignCenter;
+}
+
+/* ==================== PROFILE WIDGET (КАСТОМНЫЕ СТИЛИ) ==================== */
+
+QWidget#profileWidget {
+    background-color: transparent;
+}
+
+QLabel#profileAvatarLabel {
+    background-color: #2a82da;
+    border-radius: 20px;
+    font-size: 20px;
+    color: #ffffff;
+    qproperty-alignment: AlignCenter;
+}
+
+QLabel#profileNicknameLabel {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QLabel#profileStatusLabel {
+    font-size: 11px;
+    color: #888888;
+}
+
+QLabel#profileStatusLabel[online="true"] {
+    color: #4caf50;
+}
+
+QLabel#profileStatusLabel[online="false"] {
+    color: #888888;
+}
+
+QLabel#encryptionLevelIndicator {
+    font-size: 12px;
+}
+
+QLabel#encryptionLevelIndicator[level="1"] {
+    color: #4caf50;
+}
+
+QLabel#encryptionLevelIndicator[level="2"] {
+    color: #2a82da;
+}
+
+QLabel#encryptionLevelIndicator[level="3"] {
+    color: #ff9800;
+}
+
+QLabel#encryptionLevelIndicator[level="4"] {
+    color: #f44336;
+}
+
+/* ==================== АНИМАЦИИ И ПЕРЕХОДЫ ==================== */
+
+QPushButton, QLineEdit, QTextEdit, QComboBox, QCheckBox, QSpinBox {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* ==================== АДАПТИВНОСТЬ ==================== */
+
+/* Для маленьких экранов */
+@media (max-width: 800px) {
+    QWidget {
+        font-size: 12px;
+    }
+    
+    QPushButton {
+        padding: 6px 12px;
+    }
+    
+    QLineEdit, QTextEdit {
+        padding: 6px 10px;
+    }
+}
+
+/* ==================== ПЕЧАТЬ ==================== */
+
+@media print {
+    QWidget {
+        background-color: #ffffff;
+        color: #000000;
+    }
+}

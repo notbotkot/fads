@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- ============================================
+         RUPIE Messenger — macOS Bundle Info.plist
+         ============================================
+         Этот файл используется CMake для создания
+         Info.plist внутри .app bundle на macOS.
+         
+         Переменные в формате @VARIABLE@ автоматически
+         заменяются CMake при сборке.
+         ============================================ -->
+    
+    <!-- ==================== ОСНОВНАЯ ИНФОРМАЦИЯ ==================== -->
+    
+    <!-- Уникальный идентификатор приложения (reverse DNS notation) -->
+    <key>CFBundleIdentifier</key>
+    <string>dev.rupie.messenger</string>
+    
+    <!-- Короткое имя приложения (до 16 символов) -->
+    <key>CFBundleName</key>
+    <string>@PROJECT_NAME@</string>
+    
+    <!-- Отображаемое имя приложения (может быть длинным) -->
+    <key>CFBundleDisplayName</key>
+    <string>RUPIE Messenger</string>
+    
+    <!-- Исполняемый файл внутри .app/Contents/MacOS/ -->
+    <key>CFBundleExecutable</key>
+    <string>@PROJECT_NAME@</string>
+    
+    <!-- Тип пакета (APPL = приложение) -->
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    
+    <!-- 4-буквенная сигнатура (устаревшее, но иногда используется) -->
+    <key>CFBundleSignature</key>
+    <string>RUPI</string>
+    
+    <!-- ==================== ВЕРСИИ ==================== -->
+    
+    <!-- Версия сборки (число, увеличивается с каждой сборкой) -->
+    <key>CFBundleVersion</key>
+    <string>@PROJECT_VERSION@</string>
+    
+    <!-- Короткая версия (отображается пользователю, например "1.0.0") -->
+    <key>CFBundleShortVersionString</key>
+    <string>@PROJECT_VERSION@</string>
+    
+    <!-- ==================== ИНФОРМАЦИЯ О РАЗРАБОТЧИКЕ ==================== -->
+    
+    <!-- Копирайт (отображается в "О программе") -->
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2024 RUPIE Project. All rights reserved.</string>
+    
+    <!-- Идентификатор разработчика (для App Store) -->
+    <!-- <key>CFBundleDevelopmentRegion</key>
+    <string>en</string> -->
+    
+    <!-- ==================== ИКОНКА ==================== -->
+    
+    <!-- Файл иконки (без расширения .icns) -->
+    <key>CFBundleIconFile</key>
+    <string>app_icon</string>
+    
+    <!-- Иконка в формате PNG (альтернатива .icns) -->
+    <!-- <key>CFBundleIconName</key>
+    <string>app_icon</string> -->
+    
+    <!-- ==================== СИСТЕМНЫЕ ТРЕБОВАНИЯ ==================== -->
+    
+    <!-- Минимальная версия macOS -->
+    <key>LSMinimumSystemVersion</key>
+    <string>10.15</string>
+    
+    <!-- Поддержка Retina / HiDPI дисплеев -->
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    
+    <!-- Поддержка автоматического переключения графики (Intel Macs) -->
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    
+    <!-- ==================== КАТЕГОРИЯ (App Store) ==================== -->
+    
+    <!-- Категория приложения в Mac App Store -->
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.social-networking</string>
+    
+    <!-- ==================== ТИПЫ ДОКУМЕНТОВ ==================== -->
+    
+    <!-- Поддерживаемые типы файлов (если приложение открывает файлы) -->
+    <!--
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>RUPIE Profile</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>dev.rupie.profile</string>
+            </array>
+            <key>CFBundleTypeIconFile</key>
+            <string>profile_icon</string>
+        </dict>
+    </array>
+    -->
+    
+    <!-- ==================== URL СХЕМЫ ==================== -->
+    
+    <!-- Поддержка custom URL schemes (например, rupie://user) -->
+    <!--
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>RUPIE Messenger URL</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>rupie</string>
+            </array>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+        </dict>
+    </array>
+    -->
+    
+    <!-- ==================== РАЗРЕШЕНИЯ (Privacy) ==================== -->
+    
+    <!-- Описание использования микрофона (для голосовых сообщений) -->
+    <!--
+    <key>NSMicrophoneUsageDescription</key>
+    <string>RUPIE Messenger needs access to your microphone to record voice messages.</string>
+    -->
+    
+    <!-- Описание использования камеры (для видеозвонков) -->
+    <!--
+    <key>NSCameraUsageDescription</key>
+    <string>RUPIE Messenger needs access to your camera for video calls.</string>
+    -->
+    
+    <!-- Описание использования контактов -->
+    <!--
+    <key>NSContactsUsageDescription</key>
+    <string>RUPIE Messenger needs access to your contacts to find friends.</string>
+    -->
+    
+    <!-- Описание использования уведомлений -->
+    <!--
+    <key>NSUserNotificationUsageDescription</key>
+    <string>RUPIE Messenger sends notifications for new messages.</string>
+    -->
+    
+    <!-- ==================== НАСТРОЙКИ ПРИЛОЖЕНИЯ ==================== -->
+    
+    <!-- Приложение поддерживает темную тему -->
+    <key>NSRequiresAquaSystemAppearance</key>
+    <false/>
+    
+    <!-- Разрешить запуск в фоновом режиме -->
+    <!-- <key>LSBackgroundOnly</key>
+    <false/> -->
+    
+    <!-- Приложение может запускаться без окна (для menu bar apps) -->
+    <!-- <key>LSUIElement</key>
+    <false/> -->
+    
+    <!-- ==================== СЕТЬ ==================== -->
+    
+    <!-- Разрешить входящие сетевые соединения (для сервера) -->
+    <!-- <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>rupie.dev</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+                <false/>
+                <key>NSTemporaryExceptionMinimumTLSVersion</key>
+                <string>TLSv1.2</string>
+            </dict>
+        </dict>
+    </dict> -->
+    
+    <!-- ==================== LOCALIZATION ==================== -->
+    
+    <!-- Поддерживаемые языки -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>ru</string>
+        <string>zh</string>
+        <string>de</string>
+        <string>es</string>
+        <string>fr</string>
+    </array>
+    
+    <!-- Язык по умолчанию -->
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    
+    <!-- ==================== QT-СПЕЦИФИЧНЫЕ НАСТРОЙКИ ==================== -->
+    
+    <!-- Главный класс Qt приложения -->
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    
+    <!-- Отключить автоматическое сохранение состояния окна (если нужно) -->
+    <!-- <key>NSQuitAlwaysKeepsWindows</key>
+    <false/> -->
+    
+    <!-- ==================== ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ ==================== -->
+    
+    <!-- Поддержка Handoff (продолжение на других устройствах Apple) -->
+    <!-- <key>NSUserActivityTypes</key>
+    <array>
+        <string>dev.rupie.messenger.chat</string>
+    </array> -->
+    
+    <!-- Поддержка Widgets (macOS 12+) -->
+    <!-- <key>NSWidgetKinds</key>
+    <array>
+        <string>RUPIEStatusWidget</string>
+    </array> -->
+    
+    <!-- Поддержка Siri Shortcuts -->
+    <!-- <key>NSSiriUsageDescription</key>
+    <string>RUPIE Messenger uses Siri to send messages with your voice.</string> -->
+    
+    <!-- ==================== БЕЗОПАСНОСТЬ ==================== -->
+    
+    <!-- Hardened Runtime (для Gatekeeper и notarization) -->
+    <!-- <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/> -->
+    
+    <!-- Sandbox (если приложение в App Store) -->
+    <!-- <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/> -->
+    
+</dict>
+</plist>

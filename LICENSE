@@ -1,0 +1,107 @@
+MIT License
+
+Copyright (c) 2026 RUPIE Messenger Project
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+THIRD-PARTY COMPONENTS AND THEIR LICENSES
+================================================================================
+
+This project uses the following third-party libraries and components, each 
+governed by their own license terms:
+
+1. Qt Framework (Qt 6.x)
+   License: LGPL v3 / Commercial
+   Website: https://www.qt.io/
+   Copyright: The Qt Company Ltd.
+   
+   Qt is available under both open-source (LGPL v3) and commercial licenses.
+   When using the open-source version, you must comply with LGPL v3 terms,
+   which include providing source code and allowing relinking with modified
+   versions of Qt.
+
+2. libsodium
+   License: ISC License
+   Website: https://libsodium.org/
+   Copyright: The libsodium Authors
+   
+   Permission to use, copy, modify, and/or distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+
+3. SQLite
+   License: Public Domain (SQLite Blessing)
+   Website: https://www.sqlite.org/
+   Copyright: No copyright claimed
+   
+   SQLite is in the public domain and does not require a license.
+
+4. Argon2 (via libsodium)
+   License: Apache License 2.0 / CC0
+   Copyright: Daniel Dinu, Dmitry Khovratovich, Jean-Philippe Aumasson, 
+              and Samuel Neves
+
+5. ChaCha20-Poly1305 (via libsodium)
+   License: Public Domain
+   Copyright: Daniel J. Bernstein
+
+6. X25519 (via libsodium)
+   License: Public Domain
+   Copyright: Daniel J. Bernstein
+
+================================================================================
+CRYPTOGRAPHIC SOFTWARE NOTICE
+================================================================================
+
+This software includes cryptographic functionality. The use, reproduction, and
+distribution of cryptographic software may be subject to export control laws and
+regulations in your jurisdiction. It is your responsibility to ensure compliance
+with all applicable laws and regulations.
+
+The cryptographic algorithms used in this software (X25519, ChaCha20-Poly1305,
+Argon2id, PBKDF2) are well-established, peer-reviewed algorithms that are
+widely considered secure for general use as of 2024.
+
+================================================================================
+SECURITY DISCLAIMER
+================================================================================
+
+While this software implements industry-standard cryptographic practices and
+aims to provide secure communication, no software can guarantee absolute
+security. Users should:
+
+- Keep their passwords secure and never share them
+- Regularly update to the latest version
+- Verify contact fingerprints through out-of-band channels
+- Understand that metadata (timing, message size) may still be observable
+- Use the software in compliance with local laws and regulations
+
+The developers are not responsible for any security breaches, data loss, or
+other damages resulting from the use of this software.
+
+================================================================================
+CONTACT
+================================================================================
+
+For questions, contributions, or security reports, please visit:
+GitHub: https://github.com/rupie-messenger
+Email: security@rupie.dev (for security issues)
+
+================================================================================

@@ -1,0 +1,372 @@
+# ============================================
+# RUPIE Messenger — .gitignore
+# ============================================
+# Файл определяет, какие файлы и директории 
+# должны быть исключены из системы контроля 
+# версий Git для C++/Qt6/CMake проекта.
+# ============================================
+
+# ==================== ДИРЕКТОРИИ СБОРКИ ====================
+
+# Основные директории сборки
+build/
+build-*/
+out/
+cmake-build-*/
+cmake-build-debug/
+cmake-build-release/
+cmake-build-profile/
+
+# Директории CMake
+CMakeFiles/
+CMakeScripts/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+
+# Директории Make
+Makefile
+*.make
+
+# Директории Ninja
+build.ninja
+.ninja_deps
+.ninja_log
+rules.ninja
+
+# Директории MSVC
+*.sln
+*.sdf
+*.opensdf
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.ncb
+*.sbr
+*.ilk
+*.lib
+*.exp
+*.pdb
+
+# Директории Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+
+# Директории Qt Creator
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.stash
+*.creator
+*.creator.user
+
+# ==================== КОМПИЛИРОВАННЫЕ БИНАРНЫЕ ФАЙЛЫ ====================
+
+# Исполняемые файлы
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+*.app
+*.dmg
+
+# Статические библиотеки
+*.a
+*.la
+*.lo
+
+# ==================== ОБЪЕКТНЫЕ ФАЙЛЫ ====================
+
+# Объектные файлы компиляции
+*.o
+*.obj
+*.os
+*.ko
+
+# Препроцессированные файлы
+*.i
+*.ii
+
+# Ассемблерные файлы
+*.s
+*.S
+*.asm
+
+# ==================== QT-СПЕЦИФИЧНЫЕ СГЕНЕРИРОВАННЫЕ ФАЙЛЫ ====================
+
+# Сгенерированные MOC файлы (Meta-Object Compiler)
+moc_*
+moc_*.cpp
+moc_*.cxx
+moc_predefs.h
+
+# Сгенерированные UI файлы (User Interface Compiler)
+ui_*.h
+
+# Сгенерированные QRC файлы (Resource Compiler)
+qrc_*.cpp
+
+# Qt Creator временные файлы
+*.qbs.back
+*.moc
+*.qmlc
+*.jsc
+
+# ==================== СКОМПИЛИРОВАННЫЕ ПЕРЕВОДЫ ====================
+
+# Бинарные файлы переводов (компилируются из .ts в .qm)
+# Исходные .ts файлы ВАЖНО хранить в Git!
+*.qm
+
+# ==================== ЛОГИ И ВРЕМЕННЫЕ ФАЙЛЫ ====================
+
+# Логи приложения
+*.log
+logs/
+*.log.*
+
+# Временные файлы
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+*.swp
+*.swo
+\#*\#
+
+# Кэш Qt
+.qmake.stash
+.qmake.cache
+
+# Кэш приложений
+.cache/
+*.cache
+
+# ==================== БАЗЫ ДАННЫХ (ТЕСТОВЫЕ) ====================
+
+# Тестовые базы данных SQLite
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Тестовые профили
+profile.dat
+*_profile.dat
+test_profile.dat
+
+# ==================== ФАЙЛЫ IDE И РЕДАКТОРОВ ====================
+
+# --- Visual Studio Code ---
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/c_cpp_properties.json
+
+# --- CLion / JetBrains ---
+.idea/
+!.idea/codeStyles/
+!.idea/runConfigurations/
+*.iml
+*.iws
+*.ipr
+
+# --- Visual Studio ---
+.vs/
+*.sln.docstates
+
+# --- Qt Creator ---
+*.autosave
+
+# --- Vim ---
+tags
+!tags/
+
+# --- Emacs ---
+*~
+\#*\#
+.\#*
+
+# --- Sublime Text ---
+*.sublime-project
+*.sublime-workspace
+
+# --- Atom ---
+.atom/
+
+# ==================== СИСТЕМНЫЕ ФАЙЛЫ ОС ====================
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+._*
+.Spotlight-V100
+.Trashes
+*.dSYM/
+*.dSYM.zip
+
+# --- Windows ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# --- Linux ---
+*~
+.directory
+*.directory
+
+# ==================== ПАКЕТНЫЕ МЕНЕДЖЕРЫ И ЗАВИСИМОСТИ ====================
+
+# Conan
+conanbuildinfo.txt
+conaninfo.txt
+
+# vcpkg
+vcpkg_installed/
+
+# Homebrew
+Brewfile.lock.json
+
+# ==================== ДОКУМЕНТАЦИЯ (СГЕНЕРИРОВАННАЯ) ====================
+
+# Doxygen
+docs/html/
+docs/latex/
+docs/man/
+docs/xml/
+docs/rtd-html/
+
+# ==================== АРТЕФАКТЫ СБОРКИ ====================
+
+# Пакеты
+*.tar.gz
+*.zip
+*.7z
+*.rar
+
+# Установщики
+*.msi
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+
+# ==================== СЕКРЕТНЫЕ ФАЙЛЫ (КРИТИЧНО!) ====================
+
+# Приватные ключи (НИКОГДА не коммитить!)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Файлы с паролями и секретами
+*.secret
+*.credentials
+.env
+.env.*
+
+# Конфигурации с секретами
+config/secrets.json
+config/production.json
+
+# ==================== ФАЙЛЫ ТЕСТОВ ====================
+
+# Результаты тестов
+test_results/
+*.test
+test_output/
+coverage/
+
+# ==================== ИСКЛЮЧЕНИЯ (ЧТО ХРАНИТЬ В GIT) ====================
+# Эти правила гарантируют, что важные файлы НЕ будут проигнорированы,
+# даже если попадают под общие маски выше.
+
+# Исходный код (всегда храним)
+!*.cpp
+!*.h
+!*.hpp
+!*.c
+!*.cc
+!*.cxx
+
+# Конфигурация сборки
+!CMakeLists.txt
+!*.cmake
+!*.pro
+!*.qbs
+
+# Ресурсы
+!*.qrc
+!*.qss
+!*.ts
+!*.ui
+
+# Документация (исходники)
+!*.md
+!README*
+!LICENSE*
+!CHANGELOG*
+!docs/*.md
+
+# Скрипты
+!*.sh
+!*.bat
+!*.py
+
+# Конфигурации
+!config/*.json
+!config/*.ini
+!config/*.yaml
+!config/*.yml
+
+# Изображения и иконки
+!*.png
+!*.jpg
+!*.jpeg
+!*.svg
+!*.ico
+
+# Звуки
+!*.wav
+!*.mp3
+!*.ogg
+
+# Шрифты
+!*.ttf
+!*.otf
+!*.woff
+!*.woff2
+
+# ==================== ПРИМЕЧАНИЯ ДЛЯ РАЗРАБОТЧИКОВ ====================
+# 
+# 1. Если вам нужно отслеживать скомпилированный файл (редко),
+#    используйте: !path/to/file.so
+#
+# 2. Если нужно игнорировать всю папку, кроме одного файла:
+#    folder/*
+#    !folder/important_file.txt
+#
+# 3. Для проверки, что игнорируется конкретный файл:
+#    git check-ignore -v path/to/file
+#
+# 4. Если файл уже был закоммичен и теперь нужно его убрать:
+#    git rm --cached path/to/file
+#    git commit -m "Удаление файла из репозитория"
+#
+# 5. Для глобального игнорирования (на всех проектах):
+#    git config --global core.excludesFile ~/.gitignore_global
+#
+# ============================================

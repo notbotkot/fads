@@ -1,0 +1,272 @@
+{
+    "_comment": "RUPIE Messenger - Default Configuration File",
+    "_version": "1.0.0",
+    "_description": "This file contains default settings for RUPIE Messenger. User settings override these values.",
+    
+    "application": {
+        "name": "RUPIE Messenger",
+        "version": "1.0.0",
+        "first_run": true,
+        "auto_update": true,
+        "check_updates_interval_hours": 24,
+        "send_crash_reports": false,
+        "telemetry_enabled": false
+    },
+    
+    "network": {
+        "server": {
+            "host": "localhost",
+            "port": 25565,
+            "use_ssl": false,
+            "timeout_seconds": 30,
+            "reconnect_attempts": 3,
+            "reconnect_delay_seconds": 5
+        },
+        "proxy": {
+            "enabled": false,
+            "type": "none",
+            "host": "",
+            "port": 0,
+            "username": "",
+            "password": ""
+        },
+        "connection": {
+            "auto_connect": true,
+            "ping_interval_seconds": 60,
+            "max_message_size_kb": 1024,
+            "compression_enabled": true
+        }
+    },
+    
+    "encryption": {
+        "level": 2,
+        "level_name": "GOVERNMENT",
+        "auto_key_rotation": true,
+        "key_rotation_interval_hours": 24,
+        "rotate_on_idle": false,
+        "idle_threshold_hours": 1,
+        "session": {
+            "ttl_hours": 24,
+            "message_limit": 10000,
+            "auto_renew": true
+        },
+        "algorithms": {
+            "key_derivation": "argon2id",
+            "encryption": "chacha20-poly1305",
+            "key_exchange": "x25519",
+            "hash": "sha256"
+        },
+        "argon2": {
+            "commercial": {
+                "ops_limit": 100000,
+                "mem_limit_kb": 0,
+                "algorithm": "pbkdf2"
+            },
+            "government": {
+                "ops_limit": 2,
+                "mem_limit_kb": 65536,
+                "algorithm": "argon2id_interactive"
+            },
+            "military": {
+                "ops_limit": 3,
+                "mem_limit_kb": 262144,
+                "algorithm": "argon2id_moderate"
+            },
+            "quantum_immune": {
+                "ops_limit": 4,
+                "mem_limit_kb": 1048576,
+                "algorithm": "argon2id_sensitive"
+            }
+        }
+    },
+    
+    "security": {
+        "profile": {
+            "encrypted": true,
+            "auto_backup": false,
+            "backup_interval_days": 7
+        },
+        "session": {
+            "auto_lock": false,
+            "lock_timeout_minutes": 5,
+            "require_password_on_start": true,
+            "clear_on_exit": false
+        },
+        "privacy": {
+            "read_receipts": true,
+            "typing_indicators": true,
+            "last_seen": true,
+            "show_encryption_level": true
+        },
+        "data_retention": {
+            "message_history_days": 365,
+            "auto_delete_messages": false,
+            "clear_cache_on_exit": false,
+            "secure_delete": true
+        }
+    },
+    
+    "ui": {
+        "language": "en_US",
+        "theme": "dark",
+        "font": {
+            "family": "Segoe UI",
+            "size": 13,
+            "monospace_family": "Consolas",
+            "monospace_size": 12
+        },
+        "chat": {
+            "show_avatars": true,
+            "show_timestamps": true,
+            "show_status_indicators": true,
+            "message_grouping": true,
+            "grouping_threshold_minutes": 5,
+            "scroll_to_bottom_on_new": true,
+            "enter_sends_message": true,
+            "show_character_count": false
+        },
+        "contacts": {
+            "show_online_status": true,
+            "show_last_seen": true,
+            "sort_by": "last_message",
+            "show_unread_badges": true,
+            "compact_mode": false
+        },
+        "notifications": {
+            "enabled": true,
+            "sound_enabled": true,
+            "show_preview": true,
+            "desktop_notifications": true,
+            "mute_notifications_hours": 0
+        },
+        "window": {
+            "width": 1100,
+            "height": 750,
+            "min_width": 900,
+            "min_height": 600,
+            "sidebar_width": 330,
+            "maximized": false,
+            "remember_position": true
+        }
+    },
+    
+    "database": {
+        "path": "rupie_messenger.db",
+        "encryption": {
+            "enabled": true,
+            "algorithm": "sqlcipher"
+        },
+        "backup": {
+            "enabled": false,
+            "interval_hours": 24,
+            "max_backups": 5,
+            "compress": true
+        },
+        "performance": {
+            "cache_size_kb": 2048,
+            "synchronous": "normal",
+            "journal_mode": "wal",
+            "foreign_keys": true
+        }
+    },
+    
+    "logging": {
+        "enabled": true,
+        "level": "info",
+        "file": {
+            "enabled": true,
+            "path": "logs/rupie_messenger.log",
+            "max_size_mb": 10,
+            "max_files": 5,
+            "rotate": true
+        },
+        "console": {
+            "enabled": true,
+            "color": true
+        },
+        "categories": {
+            "network": true,
+            "crypto": true,
+            "database": true,
+            "ui": true,
+            "auth": true
+        }
+    },
+    
+    "advanced": {
+        "debug_mode": false,
+        "developer_tools": false,
+        "experimental_features": false,
+        "network": {
+            "tcp_nodelay": true,
+            "keepalive_enabled": true,
+            "keepalive_interval_seconds": 60,
+            "buffer_size_kb": 64
+        },
+        "crypto": {
+            "use_hardware_acceleration": true,
+            "parallel_operations": 4,
+            "memory_pool_enabled": true,
+            "memory_pool_size_mb": 100
+        },
+        "cache": {
+            "avatar_cache_enabled": true,
+            "avatar_cache_size_mb": 100,
+            "message_cache_size": 1000,
+            "contact_cache_enabled": true
+        }
+    },
+    
+    "shortcuts": {
+        "send_message": "Return",
+        "new_line": "Shift+Return",
+        "search": "Ctrl+F",
+        "settings": "Ctrl+,",
+        "new_chat": "Ctrl+N",
+        "close_chat": "Ctrl+W",
+        "next_chat": "Ctrl+Tab",
+        "previous_chat": "Ctrl+Shift+Tab",
+        "emoji_picker": "Ctrl+E",
+        "attach_file": "Ctrl+Shift+A",
+        "screenshot": "Ctrl+Shift+S"
+    },
+    
+    "integrations": {
+        "file_sharing": {
+            "enabled": true,
+            "max_size_mb": 50,
+            "allowed_types": [
+                "image/*",
+                "video/*",
+                "audio/*",
+                "application/pdf",
+                "application/zip"
+            ],
+            "auto_download": false,
+            "download_path": "Downloads/RUPIE"
+        },
+        "voice_messages": {
+            "enabled": false,
+            "max_duration_seconds": 120,
+            "bitrate_kbps": 64
+        },
+        "video_calls": {
+            "enabled": false
+        }
+    },
+    
+    "accessibility": {
+        "high_contrast": false,
+        "large_text": false,
+        "screen_reader_support": true,
+        "keyboard_navigation": true,
+        "animation_enabled": true,
+        "reduce_motion": false
+    },
+    
+    "metadata": {
+        "created_at": "2024-01-01T00:00:00Z",
+        "last_modified": "2024-01-01T00:00:00Z",
+        "schema_version": 1
+    }
+}
