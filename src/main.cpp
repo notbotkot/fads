@@ -166,6 +166,8 @@ int main(int argc, char *argv[])
     // 1. Создаем экземпляр QApplication
     QApplication app(argc, argv);
     
+    app.setWindowIcon(QIcon(":icons/app_icon.png"));
+    QApplication::setWindowIcon(QIcon(":icons/app_icon.png"));
     // 2. Настраиваем метаданные приложения
     app.setApplicationName(APP_NAME);
     app.setApplicationDisplayName(APP_NAME);

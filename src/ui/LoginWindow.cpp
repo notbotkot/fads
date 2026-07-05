@@ -34,7 +34,12 @@ LoginWindow::~LoginWindow()
 void LoginWindow::setupUI()
 {
     // Устанавливаем темный фон
-    setStyleSheet("background-color: #1e1e1e;");
+    setStyleSheet(R"(
+       QWidget {
+           background-color: #1e1e1e;
+           color: #ffffff;
+       }
+    )");
 
     // Основной вертикальный layout (центрированный)
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
