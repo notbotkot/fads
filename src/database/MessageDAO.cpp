@@ -1,11 +1,9 @@
 #include "MessageDAO.h"
-
 #include <QMutexLocker>
 #include <QDebug>
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
-
-MessageDAO::MessageDAO(DatabaseManager* dbManager, QObject *parent) 
+MessageDAO::MessageDAO(DatabaseManager* dbManager, QObject *parent)
     : QObject(parent), m_db(dbManager)
 {
     if (!m_db) {
@@ -14,173 +12,170 @@ MessageDAO::MessageDAO(DatabaseManager* dbManager, QObject *parent)
     qDebug() << "[MessageDAO] Инициализирован.";
 }
 
-MessageDAO::~MessageDAO()
+MessageDAO::~MessageDAO() {}
+
+// ==================== ВНУТРЕННИЕ КОНВЕРТЕРЫ ====================
+
+MessageInfo MessageDAO::toMessageInfo(const Message& message)
 {
+    MessageInfo info;
+    // Маппим ТОЛЬКО те поля, которые точно есть в MessageInfo (структуре БД)
+    info.messageId = message.messageId();
+    info.chatWith = message.isOutgoing() ? message.recipient() : message.sender();
+    info.timestamp = message.timestamp();
+    info.isOutgoing = message.isOutgoing();
+    info.isRead = message.isRead();
+    
+    // ВНИМАНИЕ: В защищенном мессенджере БД хранит ШИФРОТЕКСТ, а не открытый content!
+    // Поле info.content (или info.encryptedPayload) должно заполняться 
+    // в связке с EncryptionManager перед сохранением. Здесь мы его не маппим.
+    
+    return info;
+}
+
+Message MessageDAO::toMessage(const MessageInfo& info)
+{
+    Message msg;
+    msg.setMessageId(info.messageId);
+    msg.setTimestamp(info.timestamp);
+    msg.setIsOutgoing(info.isOutgoing);
+    msg.setIsRead(info.isRead);
+    
+    // Восстанавливаем sender и recipient
+    if (info.isOutgoing) {
+        msg.setRecipient(info.chatWith);
+        msg.setSender(""); // Мы - отправитель
+    } else {
+        msg.setSender(info.chatWith);
+        msg.setRecipient("");
+    }
+    
+    // content и deliveryStatus устанавливаются UI-слоем после дешифрования
+    
+    return msg;
 }
 
 // ==================== СОХРАНЕНИЕ И ОБРАБОТКА СООБЩЕНИЙ ====================
 
-bool MessageDAO::saveMessage(const MessageInfo& message)
+bool MessageDAO::saveMessage(const Message& message)
 {
     if (!m_db) return false;
 
-    // Определяем, нужно ли уведомлять UI о новом непрочитанном сообщении
-    bool isNewUnreadIncoming = (!message.isOutgoing && !message.isRead);
-    QString chatWith = message.chatWith;
+    MessageInfo dbMessage = toMessageInfo(message);
+    bool isNewUnreadIncoming = (!message.isOutgoing() && !message.isRead());
+    QString chatWith = dbMessage.chatWith;
 
     {
         QMutexLocker locker(&m_mutex);
-        
-        // Делегируем физическое сохранение в DatabaseManager
-        if (!m_db->saveMessage(message)) {
-            qWarning() << "[MessageDAO] Ошибка сохранения сообщения в БД:" << message.messageId;
+        if (!m_db->saveMessage(dbMessage)) {
+            qWarning() << "[MessageDAO] Ошибка сохранения сообщения в БД:" << message.messageId();
             return false;
         }
-    } // <-- Мьютекс ОСВОБОЖДАЕТСЯ здесь, ДО испускания сигналов!
-
-    // Уведомляем UI о новом сообщении (если оно входящее и непрочитанное)
-    if (isNewUnreadIncoming) {
-        emit newMessageReceived(message);
-        
-        // Пересчитываем счетчики и уведомляем об их изменении
-        int newCount = getUnreadCount(chatWith);
-        emit unreadCountChanged(chatWith, newCount);
-        
-        notifyTotalUnreadCountChanged();
     }
 
+    if (isNewUnreadIncoming) {
+        emit newMessageReceived(message);
+        int newCount = getUnreadCount(chatWith);
+        emit unreadCountChanged(chatWith, newCount);
+        notifyTotalUnreadCountChanged();
+    }
     return true;
 }
 
-bool MessageDAO::saveMessages(const QList<MessageInfo>& messages)
+bool MessageDAO::saveMessages(const QList<Message>& messages)
 {
     if (!m_db || messages.isEmpty()) return false;
-
     bool allSuccess = true;
-    QMap<QString, bool> affectedChats; // Чаты, в которых появились новые непрочитанные
+    QMap<QString, bool> affectedChats;
 
     {
         QMutexLocker locker(&m_mutex);
-        
-        // Начинаем транзакцию для массовой вставки (ускоряет работу SQLite в разы)
-        // Примечание: В DatabaseManager можно добавить методы beginTransaction/commit,
-        // но пока будем сохранять по одному, полагаясь на WAL-режим SQLite.
         for (const auto& msg : messages) {
-            if (!m_db->saveMessage(msg)) {
+            MessageInfo dbMsg = toMessageInfo(msg);
+            if (!m_db->saveMessage(dbMsg)) {
                 allSuccess = false;
-            } else if (!msg.isOutgoing && !msg.isRead) {
-                affectedChats[msg.chatWith] = true;
+            } else if (!msg.isOutgoing() && !msg.isRead()) {
+                affectedChats[dbMsg.chatWith] = true;
             }
         }
-    } // Освобождаем мьютекс
+    }
 
-    // Уведомляем UI об изменении счетчиков для затронутых чатов
     for (auto it = affectedChats.begin(); it != affectedChats.end(); ++it) {
-        const QString& chat = it.key();
-        int newCount = getUnreadCount(chat);
-        emit unreadCountChanged(chat, newCount);
+        emit unreadCountChanged(it.key(), getUnreadCount(it.key()));
     }
-
-    if (!affectedChats.isEmpty()) {
-        notifyTotalUnreadCountChanged();
-    }
-
+    if (!affectedChats.isEmpty()) notifyTotalUnreadCountChanged();
+    
     return allSuccess;
 }
 
 // ==================== ЧТЕНИЕ ИСТОРИИ ====================
 
-QList<MessageInfo> MessageDAO::getChatHistory(const QString& chatWith, int limit) const
+QList<Message> MessageDAO::getChatHistory(const QString& chatWith, int limit) const
 {
     if (!m_db) return {};
-
-    QMutexLocker locker(&m_mutex);
-    return m_db->getChatHistory(chatWith, limit);
+    QList<Message> result;
+    {
+        QMutexLocker locker(&m_mutex);
+        QList<MessageInfo> dbHistory = m_db->getChatHistory(chatWith, limit);
+        result.reserve(dbHistory.size());
+        for (const auto& dbMsg : dbHistory) {
+            result.append(toMessage(dbMsg));
+        }
+    }
+    return result;
 }
 
-bool MessageDAO::getLastMessage(const QString& chatWith, MessageInfo& outMessage) const
+bool MessageDAO::getLastMessage(const QString& chatWith, Message& outMessage) const
 {
     if (!m_db) return false;
-
     QMutexLocker locker(&m_mutex);
-    // Получаем историю лимитом в 1 сообщение (самое последнее, так как в БД они идут по ASC, 
-    // но мы берем последний элемент списка, либо можно изменить SQL в DatabaseManager).
-    // Для простоты используем существующий метод и берем последний элемент.
-    QList<MessageInfo> history = m_db->getChatHistory(chatWith, 100); 
-    
+    QList<MessageInfo> history = m_db->getChatHistory(chatWith, 100);
     if (!history.isEmpty()) {
-        outMessage = history.last();
+        outMessage = toMessage(history.last());
         return true;
     }
     return false;
 }
 
-// ==================== УПРАВЛЕНИЕ СТАТУСАМИ (ЧИТАЕМОСТЬ) ====================
+// ==================== УПРАВЛЕНИЕ СТАТУСАМИ ====================
 
 bool MessageDAO::markMessageRead(const QString& messageId)
 {
     if (!m_db) return false;
-
     {
         QMutexLocker locker(&m_mutex);
-        if (!m_db->markMessageRead(messageId)) {
-            return false;
-        }
+        if (!m_db->markMessageRead(messageId)) return false;
     }
-
-    // Уведомляем UI
     emit messageReadStatusChanged(messageId, true);
-    
-    // Пересчитываем общий счетчик (так как мы не знаем chatWith, мы просто обновляем глобальный счетчик)
     notifyTotalUnreadCountChanged();
-
     return true;
 }
 
 bool MessageDAO::markChatAsRead(const QString& chatWith)
 {
     if (!m_db) return false;
-
     QList<QString> idsToMark;
-    
     {
         QMutexLocker locker(&m_mutex);
-        
-        // Получаем историю чата, чтобы найти все непрочитанные входящие сообщения
-        QList<MessageInfo> history = m_db->getChatHistory(chatWith, 1000); 
-        
+        QList<MessageInfo> history = m_db->getChatHistory(chatWith, 1000);
         for (const auto& msg : history) {
-            if (!msg.isRead && !msg.isOutgoing) {
-                idsToMark.append(msg.messageId);
-            }
+            if (!msg.isRead && !msg.isOutgoing) idsToMark.append(msg.messageId);
         }
-
-        // Массово помечаем их как прочитанные в БД
-        for (const auto& id : idsToMark) {
-            m_db->markMessageRead(id);
-        }
-    } // Освобождаем мьютекс
-
-    // Уведомляем UI о каждом помеченном сообщении
-    for (const auto& id : idsToMark) {
-        emit messageReadStatusChanged(id, true);
+        for (const auto& id : idsToMark) m_db->markMessageRead(id);
     }
-
+    for (const auto& id : idsToMark) emit messageReadStatusChanged(id, true);
     if (!idsToMark.isEmpty()) {
-        // Счетчик непрочитанных для этого чата теперь равен 0
         emit unreadCountChanged(chatWith, 0);
         notifyTotalUnreadCountChanged();
     }
-
     return true;
 }
 
-// ==================== СЧЕТЧИКИ НЕПРОЧИТАННЫХ ====================
+// ==================== СЧЕТЧИКИ ====================
 
 int MessageDAO::getUnreadCount(const QString& chatWith) const
 {
     if (!m_db) return 0;
-
     QMutexLocker locker(&m_mutex);
     return m_db->getUnreadCount(chatWith);
 }
@@ -188,27 +183,17 @@ int MessageDAO::getUnreadCount(const QString& chatWith) const
 int MessageDAO::getTotalUnreadCount() const
 {
     if (!m_db) return 0;
-
     QMutexLocker locker(&m_mutex);
-    
-    // Элегантное решение: чтобы не добавлять новый метод в DatabaseManager,
-    // мы получаем список всех контактов и суммируем их непрочитанные сообщения.
-    // Благодаря индексу idx_messages_unread в SQLite, это работает очень быстро.
     int total = 0;
     QList<ContactInfo> contacts = m_db->getContacts();
-    
     for (const auto& contact : contacts) {
         total += m_db->getUnreadCount(contact.username);
     }
-    
     return total;
 }
 
-// ==================== ВНУТРЕННИЕ МЕТОДЫ ====================
-
 void MessageDAO::notifyTotalUnreadCountChanged()
 {
-    // Вызываем вне блокировки мьютекса, чтобы избежать Deadlock
     int totalCount = getTotalUnreadCount();
     emit totalUnreadCountChanged(totalCount);
 }

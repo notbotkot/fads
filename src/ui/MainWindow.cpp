@@ -1,5 +1,4 @@
 #include "MainWindow.h"
-
 #include "core/Application.h"
 #include "core/Config.h"
 #include "auth/AuthManager.h"
@@ -12,7 +11,6 @@
 #include "ui/ContactsList.h"
 #include "ui/SettingsDialog.h"
 #include "ui/ProfileWidget.h"
-
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QSplitter>
@@ -25,7 +23,6 @@
 #include <QMessageBox>
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       m_isLoggedIn(false)
@@ -39,7 +36,6 @@ MainWindow::~MainWindow()
 }
 
 // ==================== ИНИЦИАЛИЗАЦИЯ ====================
-
 void MainWindow::initialize()
 {
     qDebug() << "[MainWindow] Инициализация UI...";
@@ -91,7 +87,6 @@ void MainWindow::initialize()
 }
 
 // ==================== ПОСТРОЕНИЕ UI КОМПОНЕНТОВ ====================
-
 void MainWindow::setupTopBar()
 {
     m_topBar = new QWidget(this);
@@ -105,7 +100,6 @@ void MainWindow::setupTopBar()
     // Profile Widget (реальный виджет)
     m_profileWidget = new ProfileWidget(m_topBar);
     topLayout->addWidget(m_profileWidget);
-
     topLayout->addStretch();
 
     // Search Bar
@@ -167,7 +161,7 @@ void MainWindow::setupMainArea()
     // 3. Welcome Page
     m_welcomePage = new QWidget();
     QVBoxLayout* welcomeLayout = new QVBoxLayout(m_welcomePage);
-    QLabel* welcomeLabel = new QLabel(tr("Welcome to RUPIE Messenger!\n\nSelect a contact on the left to start chatting."));
+    QLabel* welcomeLabel = new QLabel(tr("Welcome to RUPIE Messenger!\nSelect a contact on the left to start chatting."));
     welcomeLabel->setAlignment(Qt::AlignCenter);
     welcomeLabel->setStyleSheet("font-size: 16px; color: #aaaaaa;");
     welcomeLabel->setWordWrap(true);
@@ -183,11 +177,9 @@ void MainWindow::setupMainArea()
 }
 
 // ==================== ПОДКЛЮЧЕНИЕ СИГНАЛОВ ====================
-
 void MainWindow::connectCoreSignals()
 {
     Application& app = Application::instance();
-
     connect(&app, &Application::userLoggedIn, this, &MainWindow::onUserLoggedIn);
     connect(&app, &Application::userLoggedOut, this, &MainWindow::onUserLoggedOut);
     connect(&app, &Application::connectionStateChanged, this, &MainWindow::onConnectionStateChanged);
@@ -210,6 +202,8 @@ void MainWindow::connectWidgetSignals()
             this, &MainWindow::onLoginSuccessful);
     connect(m_loginPage, &LoginWindow::registrationSuccessful,
             this, &MainWindow::onRegistrationSuccessful);
+    // Если в LoginWindow есть сигнал запроса регистрации, подключаем его сюда:
+    // connect(m_loginPage, &LoginWindow::registerRequested, this, &MainWindow::onRegisterRequested);
 
     // RegisterWindow
     connect(m_registerPage, &RegisterWindow::registrationSuccessful,
@@ -235,7 +229,6 @@ void MainWindow::connectWidgetSignals()
 }
 
 // ==================== УПРАВЛЕНИЕ СТРАНИЦАМИ ====================
-
 void MainWindow::showLoginPage()
 {
     qDebug() << "[MainWindow] Показ страницы входа.";
@@ -281,7 +274,6 @@ void MainWindow::openChat(const QString& contactUsername)
 void MainWindow::showSettings()
 {
     qDebug() << "[MainWindow] Показ настроек.";
-
     if (!m_settingsDialog) {
         m_settingsDialog = new SettingsDialog(this);
         connect(m_settingsDialog, &SettingsDialog::logoutRequested,
@@ -291,12 +283,10 @@ void MainWindow::showSettings()
         connect(m_settingsDialog, &SettingsDialog::languageChanged,
                 this, &MainWindow::onLanguageChanged);
     }
-
     m_settingsDialog->exec();
 }
 
 // ==================== ОБРАБОТКА СИГНАЛОВ ЯДРА ====================
-
 void MainWindow::onUserLoggedIn(const QString& nickname)
 {
     qDebug() << "[MainWindow] Пользователь вошел:" << nickname;
@@ -328,7 +318,6 @@ void MainWindow::onUnreadCountChanged(const QString& chatWith, int newCount)
 }
 
 // ==================== ОБРАБОТКА UI СОБЫТИЙ ====================
-
 void MainWindow::onSearchTextChanged(const QString& text)
 {
     // Передаем текст поиска в ContactsList
@@ -343,9 +332,8 @@ void MainWindow::onSettingsClicked()
 void MainWindow::onLogoutClicked()
 {
     int reply = QMessageBox::question(this, tr("Logout"),
-        tr("Are you sure you want to logout?\nAll sessions and keys will be deleted."),
-        QMessageBox::Yes | QMessageBox::No);
-
+                                      tr("Are you sure you want to logout?\nAll sessions and keys will be deleted."),
+                                      QMessageBox::Yes | QMessageBox::No);
     if (reply == QMessageBox::Yes) {
         Application::instance().auth()->logout();
     }
@@ -354,11 +342,10 @@ void MainWindow::onLogoutClicked()
 void MainWindow::onAddContactClicked()
 {
     QMessageBox::information(this, tr("Add Contact"),
-        tr("Add contact feature will be implemented later."));
+                             tr("Add contact feature will be implemented later."));
 }
 
 // ==================== ОБРАБОТКА СИГНАЛОВ ОТ ДОЧЕРНИХ ВИДЖЕТОВ ====================
-
 void MainWindow::onContactSelected(const QString& username)
 {
     emit chatRequested(username);
@@ -382,10 +369,17 @@ void MainWindow::onBackToLoginRequested()
     showLoginPage();
 }
 
+// 🎯 ВОТ ОНО! ТОТ САМЫЙ ОТСУТСТВУЮЩИЙ СЛОТ, КОТОРЫЙ ТРЕБОВАЛСЯ ЛИНКОВЩИКУ!
+void MainWindow::onRegisterRequested()
+{
+    qDebug() << "[MainWindow] Запрошен переход к окну регистрации.";
+    showRegisterPage();
+}
+
 void MainWindow::onEditProfileRequested()
 {
     QMessageBox::information(this, tr("Edit Profile"),
-        tr("Profile editing feature will be implemented later."));
+                             tr("Profile editing feature will be implemented later."));
 }
 
 void MainWindow::onLogoutRequested()
@@ -409,7 +403,6 @@ void MainWindow::onLanguageChanged(const QString& languageCode)
 }
 
 // ==================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ====================
-
 void MainWindow::updateConnectionIndicator(bool isConnected)
 {
     if (isConnected) {
@@ -433,14 +426,11 @@ void MainWindow::updateProfileWidget()
 }
 
 // ==================== СОБЫТИЯ ОКНА ====================
-
 void MainWindow::closeEvent(QCloseEvent *event)
 {
     qDebug() << "[MainWindow] Закрытие окна.";
-
     // Здесь можно реализовать сворачивание в трей вместо закрытия
     // event->ignore();
     // hide();
-
     event->accept();
 }

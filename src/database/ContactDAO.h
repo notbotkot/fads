@@ -4,20 +4,25 @@
 #include <QMap>
 #include <QList>
 #include <QMutex>
+#include <QByteArray>
 
-// Подключаем структуру данных и DatabaseManager
+// Подключаем структуру данных БД (для внутренней конвертации)
 #include "DatabaseManager.h"
+// Подключаем UI-модель (с которой будет работать весь проект)
+#include "../models/Contact.h"
 
 /**
  * @brief Класс ContactDAO (Data Access Object) управляет коллекцией контактов.
- * 
- * Реализует паттерн Repository:
- * 1. Кэширует контакты в оперативной памяти (QMap) для мгновенного чтения UI-потоком.
- * 2. Делегирует физическое сохранение в DatabaseManager (SQLite).
- * 3. Испускает Qt-сигналы при любых изменениях, чтобы UI (ContactsList) мог 
- *    автоматически перерисовываться без ручных обновлений.
- * 
- * Потокобезопасен: все операции защищены QMutex.
+ *
+ * Архитектурная роль:
+ * - СНАРУЖИ работает с моделью Contact (единый язык для всего UI)
+ * - ВНУТРИ конвертирует Contact <-> ContactInfo для записи в SQLite
+ * - Кэширует контакты в оперативной памяти (QMap) для мгновенного чтения UI-потоком.
+ * - Испускает Qt-сигналы при любых изменениях, чтобы UI (ContactsList) мог
+ *   автоматически перерисовываться без ручных обновлений.
+ * - Потокобезопасен: все операции защищены QMutex.
+ *
+ * Принцип анонимности сохраняется: только никнеймы и технические данные.
  */
 class ContactDAO : public QObject
 {
@@ -28,61 +33,69 @@ public:
     ~ContactDAO() override;
 
     // ==================== ЖИЗНЕННЫЙ ЦИКЛ ====================
-    
-    /// Загрузка всех контактов из БД в оперативную память (кэш)
+    /**
+     * @brief Загрузка всех контактов из БД в оперативную память (кэш).
+     * При загрузке происходит конвертация ContactInfo -> Contact.
+     */
     void loadFromDatabase();
-    
-    /// Очистка кэша (например, при выходе из аккаунта)
+
+    /**
+     * @brief Очистка кэша (например, при выходе из аккаунта).
+     */
     void clear();
 
     // ==================== CRUD ОПЕРАЦИИ ====================
-    
     /**
      * @brief Добавление нового контакта или обновление существующего.
-     * Сохраняет в БД и испускает сигнал для UI.
+     * Автоматически конвертирует Contact -> ContactInfo, сохраняет в БД
+     * и испускает сигнал для UI.
      * @return true если контакт был успешно сохранен.
      */
-    bool addOrUpdateContact(const ContactInfo& contact);
-    
+    bool addOrUpdateContact(const Contact& contact);
+
     /**
      * @brief Удаление контакта из памяти и БД.
      * @return true если контакт был найден и удален.
      */
     bool removeContact(const QString& username);
-    
+
     /**
      * @brief Получение контакта по нику (из кэша, очень быстро).
-     * @return true если контакт найден.
+     * @param outContact Ссылка на объект, в который будет скопирован контакт.
+     * @return true если контакт найден в кэше.
      */
-    bool getContact(const QString& username, ContactInfo& outContact) const;
-    
+    bool getContact(const QString& username, Contact& outContact) const;
+
     /**
-     * @brief Получение списка всех контактов (отсортированного по алфавиту или статусу).
-     * Возвращает копию списка из кэша.
+     * @brief Получение списка всех контактов (отсортированного).
+     * Возвращает копию списка из кэша (уже в формате UI-модели Contact).
      */
-    QList<ContactInfo> getAllContacts() const;
-    
+    QList<Contact> getAllContacts() const;
+
     /**
-     * @brief Проверка, существует ли контакт в базе.
+     * @brief Проверка, существует ли контакт в базе (и в кэше).
      */
     bool hasContact(const QString& username) const;
 
     // ==================== БИЗНЕС-ЛОГИКА ====================
-    
-    /// Обновление статуса "онлайн" для конкретного контакта
+    /**
+     * @brief Обновление статуса "онлайн" для конкретного контакта.
+     * Обновляет кэш, БД и испускает сигнал contactUpdated.
+     */
     void updateOnlineStatus(const QString& username, bool isOnline);
-    
-    /// Обновление публичного ключа и отпечатка (например, после успешного RPP обмена)
+
+    /**
+     * @brief Обновление публичного ключа и отпечатка (например, после успешного RPP обмена).
+     */
     void updatePublicKey(const QString& username, const QByteArray& publicKey, const QString& fingerprint);
 
 signals:
     // ==================== СИГНАЛЫ ДЛЯ UI ====================
+    /// Новый контакт был добавлен в список (передается UI-модель Contact)
+    void contactAdded(const Contact& contact);
     
-    /// Новый контакт был добавлен в список
-    void contactAdded(const ContactInfo& contact);
-    
-    /// Данные контакта (статус, имя, ключ) были обновлены
-    void contactUpdated(const ContactInfo& contact);
+    /// Данные контакта (статус, имя, ключ, счетчик непрочитанных) были обновлены
+    void contactUpdated(const Contact& contact);
     
     /// Контакт был удален из списка
     void contactRemoved(const QString& username);
@@ -91,14 +104,27 @@ signals:
     void contactsReset();
 
 private:
+    // ==================== ВНУТРЕННИЕ КОНВЕРТЕРЫ ====================
+    /**
+     * @brief Конвертер: Contact (UI-модель) -> ContactInfo (БД-структура).
+     */
+    static ContactInfo toContactInfo(const Contact& contact);
+
+    /**
+     * @brief Конвертер: ContactInfo (БД-структура) -> Contact (UI-модель).
+     */
+    static Contact toContact(const ContactInfo& info);
+
     // ==================== ВНУТРЕННИЕ МЕТОДЫ ====================
-    
-    /// Сортировка контактов (например, сначала онлайн, потом по алфавиту)
+    /// Сортировка контактов в кэше (например, сначала онлайн, потом по алфавиту)
     void sortContacts();
 
     // ==================== ЧЛЕНЫ КЛАССА ====================
+    DatabaseManager* m_db;                  ///< Указатель на менеджер БД (не владеет)
     
-    DatabaseManager* m_db;                      // Указатель на менеджер БД (не владеет)
-    QMap<QString, ContactInfo> m_contactsCache; // Кэш контактов в памяти (ключ = username)
-    mutable QMutex m_mutex;                     // Мьютекс для потокобезопасности кэша
+    /// Кэш контактов в памяти (ключ = username). 
+    /// ВАЖНО: Теперь храним сразу UI-модель Contact для мгновенной отдачи в UI.
+    QMap<QString, Contact> m_contactsCache; 
+    
+    mutable QMutex m_mutex;                 ///< Мьютекс для потокобезопасности кэша
 };

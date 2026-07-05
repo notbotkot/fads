@@ -1,4 +1,3 @@
-```cpp
 #include "SettingsDialog.h"
 #include "core/Application.h"
 #include "core/Config.h"
@@ -1016,4 +1015,3 @@ bool SettingsDialog::validateFields()
     }
     return true;
 }
-```

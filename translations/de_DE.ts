@@ -228,10 +228,6 @@ Sie können sich jetzt am System anmelden.</translation>
             <translation>Das Passwort darf 100 Zeichen nicht überschreiten</translation>
         </message>
         <message>
-            <source>Confirm password</source>
-            <translation>Passwort bestätigen</translation>
-        </message>
-        <message>
             <source>Passwords do not match</source>
             <translation>Passwörter stimmen nicht überein</translation>
         </message>

@@ -1,13 +1,12 @@
 #include "ContactDAO.h"
-
+#include "../models/Contact.h" // Подключаем модель Contact
 #include <QMutexLocker>
 #include <QDateTime>
 #include <QDebug>
 #include <algorithm> // Для std::sort
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
-
-ContactDAO::ContactDAO(DatabaseManager* dbManager, QObject *parent) 
+ContactDAO::ContactDAO(DatabaseManager* dbManager, QObject *parent)
     : QObject(parent), m_db(dbManager)
 {
     if (!m_db) {
@@ -21,24 +20,59 @@ ContactDAO::~ContactDAO()
     clear();
 }
 
+// ==================== ВНУТРЕННИЕ КОНВЕРТЕРЫ ====================
+
+ContactInfo ContactDAO::toContactInfo(const Contact& contact)
+{
+    ContactInfo info;
+    // Маппим ТОЛЬКО те поля, которые реально есть в ContactInfo (структуре БД)
+    info.username = contact.username();
+    info.displayName = contact.displayName();
+    info.isOnline = contact.isOnline();
+    
+    // В UI-модели Contact нет ключей, поэтому в БД-структуру пишем дефолтные значения
+    info.publicKey = QByteArray(); 
+    info.fingerprint = "";
+    info.isVerified = false;
+    
+    info.lastSeen = QDateTime::currentDateTimeUtc();
+    
+    // ВАЖНО: unreadCount и lastMessage НЕ маппим в БД, они вычисляемые!
+    return info;
+}
+
+Contact ContactDAO::toContact(const ContactInfo& info)
+{
+    Contact contact;
+    // Маппим ТОЛЬКО базовые поля UI-модели
+    contact.setUsername(info.username);
+    contact.setDisplayName(info.displayName);
+    contact.setIsOnline(info.isOnline);
+    
+    // Счетчик непрочитанных и превью сообщения подтянутся из MessageDAO отдельно
+    contact.setUnreadCount(0); 
+    contact.setLastMessagePreview("");
+    
+    // setLastMessageTime УДАЛЕН, так как у UI-модели Contact нет такого сеттера!
+    
+    return contact;
+}
+
 // ==================== ЖИЗНЕННЫЙ ЦИКЛ ====================
 
 void ContactDAO::loadFromDatabase()
 {
     if (!m_db) return;
-
     qDebug() << "[ContactDAO] Загрузка контактов из БД в кэш...";
-    
     {
         QMutexLocker locker(&m_mutex);
         m_contactsCache.clear();
-        
         QList<ContactInfo> dbContacts = m_db->getContacts();
-        for (const auto& contact : dbContacts) {
-            m_contactsCache.insert(contact.username, contact);
+        for (const auto& dbContact : dbContacts) {
+            Contact uiContact = toContact(dbContact);
+            m_contactsCache.insert(uiContact.username(), uiContact);
         }
-    } // Мьютекс освобождается здесь, ДО испускания сигнала
-    
+    } 
     qDebug() << "[✓] Загружено контактов:" << m_contactsCache.size();
     emit contactsReset();
 }
@@ -55,99 +89,72 @@ void ContactDAO::clear()
 
 // ==================== CRUD ОПЕРАЦИИ ====================
 
-bool ContactDAO::addOrUpdateContact(const ContactInfo& contact)
+bool ContactDAO::addOrUpdateContact(const Contact& contact)
 {
     if (!m_db) return false;
-
+    const QString username = contact.username();
     bool isNew = false;
+
     {
         QMutexLocker locker(&m_mutex);
-        isNew = !m_contactsCache.contains(contact.username);
+        isNew = !m_contactsCache.contains(username);
         
-        // Сохраняем в БД
-        if (!m_db->saveContact(contact)) {
-            qWarning() << "[ContactDAO] Ошибка сохранения контакта в БД:" << contact.username;
+        ContactInfo dbContact = toContactInfo(contact);
+        if (!m_db->saveContact(dbContact)) {
+            qWarning() << "[ContactDAO] Ошибка сохранения в БД:" << username;
             return false;
         }
-        
-        // Обновляем кэш
-        m_contactsCache.insert(contact.username, contact);
-    } // Освобождаем мьютекс перед emit
+        m_contactsCache.insert(username, contact);
+    } 
 
-    // Уведомляем UI
     if (isNew) {
-        qDebug() << "[ContactDAO] Добавлен новый контакт:" << contact.username;
+        qDebug() << "[ContactDAO] Добавлен новый контакт:" << username;
         emit contactAdded(contact);
     } else {
         emit contactUpdated(contact);
     }
-    
     return true;
 }
 
 bool ContactDAO::removeContact(const QString& username)
 {
     if (!m_db) return false;
-
     bool existed = false;
     {
         QMutexLocker locker(&m_mutex);
         existed = m_contactsCache.contains(username);
-        
         if (!existed) return false;
-
-        // Удаляем из БД
-        if (!m_db->deleteContact(username)) {
-            qWarning() << "[ContactDAO] Ошибка удаления контакта из БД:" << username;
-            return false;
-        }
-        
-        // Удаляем из кэша
+        if (!m_db->deleteContact(username)) return false;
         m_contactsCache.remove(username);
-    } // Освобождаем мьютекс перед emit
-
+    } 
     qDebug() << "[ContactDAO] Удален контакт:" << username;
     emit contactRemoved(username);
-    
     return true;
 }
 
-bool ContactDAO::getContact(const QString& username, ContactInfo& outContact) const
+bool ContactDAO::getContact(const QString& username, Contact& outContact) const
 {
     QMutexLocker locker(&m_mutex);
-    
     auto it = m_contactsCache.find(username);
     if (it != m_contactsCache.end()) {
-        outContact = it.value();
+        outContact = it.value(); 
         return true;
     }
     return false;
 }
 
-QList<ContactInfo> ContactDAO::getAllContacts() const
+QList<Contact> ContactDAO::getAllContacts() const
 {
-    QList<ContactInfo> result;
-    
+    QList<Contact> result;
     {
         QMutexLocker locker(&m_mutex);
-        result = m_contactsCache.values();
-    } // Освобождаем мьютекс, чтобы не блокировать UI во время сортировки
-
-    // Сортируем контакты для удобного отображения в UI
-    // Правила сортировки:
-    // 1. Сначала те, кто "Онлайн" (isOnline = true)
-    // 2. Затем по дате последней активности (убывание)
-    // 3. В конце по алфавиту (username)
-    std::sort(result.begin(), result.end(), [](const ContactInfo& a, const ContactInfo& b) {
-        if (a.isOnline != b.isOnline) {
-            return a.isOnline > b.isOnline; // Онлайн первыми
-        }
-        if (a.lastSeen.isValid() && b.lastSeen.isValid() && a.lastSeen != b.lastSeen) {
-            return a.lastSeen > b.lastSeen; // Недавние первыми
-        }
-        return a.username < b.username; // Алфавит
+        result = m_contactsCache.values(); 
+    } 
+    
+    std::sort(result.begin(), result.end(), [](const Contact& a, const Contact& b) {
+        if (a.isOnline() != b.isOnline()) return a.isOnline() > b.isOnline();
+        return a.username() < b.username(); 
     });
-
     return result;
 }
 
@@ -162,63 +169,41 @@ bool ContactDAO::hasContact(const QString& username) const
 void ContactDAO::updateOnlineStatus(const QString& username, bool isOnline)
 {
     if (!m_db) return;
-
-    ContactInfo updatedContact;
+    Contact updatedContact;
     bool found = false;
-
     {
         QMutexLocker locker(&m_mutex);
         auto it = m_contactsCache.find(username);
-        if (it == m_contactsCache.end()) {
-            return; // Контакт не найден в кэше
-        }
-
-        // Обновляем статус в кэше
-        it->isOnline = isOnline;
-        if (isOnline) {
-            it->lastSeen = QDateTime::currentDateTimeUtc();
-        }
+        if (it == m_contactsCache.end()) return;
         
-        // Синхронизируем с БД
-        m_db->saveContact(it.value());
-        
-        // Копируем данные для сигнала
+        it->setIsOnline(isOnline);
+        m_db->saveContact(toContactInfo(it.value()));
         updatedContact = it.value();
         found = true;
-    } // Освобождаем мьютекс
-
-    if (found) {
-        // qDebug() << "[ContactDAO] Статус" << username << "изменен на" << (isOnline ? "Online" : "Offline");
-        emit contactUpdated(updatedContact);
-    }
+    } 
+    if (found) emit contactUpdated(updatedContact);
 }
 
 void ContactDAO::updatePublicKey(const QString& username, const QByteArray& publicKey, const QString& fingerprint)
 {
     if (!m_db) return;
-
-    ContactInfo updatedContact;
+    Contact updatedContact;
     bool found = false;
-
     {
         QMutexLocker locker(&m_mutex);
         auto it = m_contactsCache.find(username);
-        if (it == m_contactsCache.end()) {
-            return; 
-        }
-
-        // Обновляем ключи в кэше
-        it->publicKey = publicKey;
-        it->fingerprint = fingerprint;
-        it->isVerified = true; // Если мы успешно получили и сохранили ключ, считаем его проверенным
+        if (it == m_contactsCache.end()) return;
         
-        // Синхронизируем с БД
-        m_db->saveContact(it.value());
+        // В UI-модели Contact нет полей для ключей, но мы обновляем их в БД
+        ContactInfo dbInfo = toContactInfo(it.value());
+        dbInfo.publicKey = publicKey;
+        dbInfo.fingerprint = fingerprint;
+        dbInfo.isVerified = true;
+        m_db->saveContact(dbInfo);
         
         updatedContact = it.value();
         found = true;
     }
-
     if (found) {
         qDebug() << "[ContactDAO] Обновлен публичный ключ для" << username;
         emit contactUpdated(updatedContact);
@@ -229,9 +214,5 @@ void ContactDAO::updatePublicKey(const QString& username, const QByteArray& publ
 
 void ContactDAO::sortContacts()
 {
-    // Этот метод оставлен для совместимости с заголовочным файлом.
-    // Фактическая сортировка происходит внутри getAllContacts(), 
-    // так как QMap всегда отсортирован по ключу (username), 
-    // и мы не можем изменить его внутренний порядок.
-    // Вместо этого мы сортируем временный QList при выдаче наружу.
+    // Сортировка происходит внутри getAllContacts()
 }

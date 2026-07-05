@@ -10,8 +10,9 @@
 #include <QCheckBox>
 #include <QSpinBox>
 #include <QGroupBox>
+#include <QHBoxLayout>
 
-// Forward declarations
+// Forward declarations (чтобы не тащить тяжелые заголовки)
 class User;
 class Session;
 class Config;
@@ -20,15 +21,14 @@ class EncryptionSettings;
 
 /**
  * @brief SettingsDialog — диалог настроек приложения RUPIE Messenger.
- * 
+ *
  * Архитектурная роль:
- * 1. Предоставляет интерфейс для управления профилем пользователя.
- * 2. Позволяет выбирать уровень шифрования RPP (COMMERCIAL, GOVERNMENT, MILITARY, QUANTUM_IMMUNE).
- * 3. Показывает список активных сессий с возможностью их удаления.
- * 4. Содержит функции безопасности (очистка кэша, выход из аккаунта).
- * 5. Отображает информацию о приложении.
- * 6. Поддерживает смену языка интерфейса.
- * 
+ * - Предоставляет интерфейс для управления профилем пользователя.
+ * - Позволяет выбирать уровень шифрования RPP (COMMERCIAL, GOVERNMENT, MILITARY, QUANTUM_IMMUNE).
+ * - Показывает список активных сессий с возможностью их удаления.
+ * - Содержит функции безопасности (очистка кэша, выход из аккаунта).
+ * - Отображает информацию о приложении и поддерживает смену языка.
+ *
  * Принцип анонимности: показывает только никнейм и технические данные,
  * без реальных имен, email или телефонов.
  */
@@ -42,32 +42,21 @@ public:
     ~SettingsDialog() override;
 
     // ==================== УПРАВЛЕНИЕ НАСТРОЙКАМИ ====================
-    /**
-     * @brief Загрузка текущих настроек из Config и Application.
-     */
+    /// Загрузка текущих настроек из Config и Application
     void loadSettings();
-    
-    /**
-     * @brief Сохранение настроек в Config и Application.
-     */
+    /// Сохранение настроек в Config и Application
     void saveSettings();
-    
-    /**
-     * @brief Сброс настроек к значениям по умолчанию.
-     */
+    /// Сброс настроек к значениям по умолчанию
     void resetToDefaults();
 
 signals:
     // ==================== СИГНАЛЫ ====================
     /// Настройки были изменены и сохранены
     void settingsChanged();
-    
     /// Пользователь запросил выход из аккаунта
     void logoutRequested();
-    
     /// Язык интерфейса был изменен
     void languageChanged(const QString& languageCode);
-    
     /// Запрошено редактирование профиля
     void editProfileRequested();
 
@@ -78,34 +67,26 @@ private slots:
     
     /// Нажата кнопка "Сохранить"
     void onSaveClicked();
-    
     /// Нажата кнопка "Отмена"
     void onCancelClicked();
-    
     /// Нажата кнопка "Применить"
     void onApplyClicked();
-    
     /// Нажата кнопка "Сбросить"
     void onResetClicked();
     
     /// Нажата кнопка "Очистить кэш"
     void onClearCacheClicked();
-    
     /// Нажата кнопка "Выйти из аккаунта"
     void onLogoutClicked();
-    
     /// Нажата кнопка "Удалить сессию"
     void onDeleteSessionClicked();
-    
     /// Нажата кнопка "Выбрать аватарку"
     void onSelectAvatarClicked();
     
     /// Изменен уровень шифрования
     void onEncryptionLevelChanged(int index);
-    
     /// Изменен язык интерфейса
     void onLanguageChanged(int index);
-    
     /// Изменен чекбокс автоматической ротации
     void onAutoRotationToggled(bool checked);
 
@@ -116,37 +97,24 @@ private:
     void setupSettingsStack();
     void setupButtons();
     
-    /// Создание layout для кнопок управления
+    /// Создание layout для кнопок управления (возвращает готовый QHBoxLayout)
     QHBoxLayout* setupButtonsLayout();
-    
-    /// Создание страницы "Профиль"
+
+    // --- Создание страниц настроек ---
     QWidget* createProfilePage();
-    
-    /// Создание страницы "Шифрование"
     QWidget* createEncryptionPage();
-    
-    /// Создание страницы "Сессии"
     QWidget* createSessionsPage();
-    
-    /// Создание страницы "Безопасность"
     QWidget* createSecurityPage();
-    
-    /// Создание страницы "О программе"
     QWidget* createAboutPage();
-    
-    /// Создание страницы "Язык"
     QWidget* createLanguagePage();
 
-    // ==================== ОБНОВЛЕНИЕ UI ====================
+    // ==================== ОБНОВЛЕНИЕ И ВАЛИДАЦИЯ UI ====================
     /// Обновление списка активных сессий
     void refreshSessionsList();
-    
     /// Обновление описания уровня шифрования
     void updateEncryptionDescription();
-    
     /// Обновление информации о текущих параметрах
     void updateInfoLabels();
-    
     /// Валидация полей перед сохранением
     bool validateFields();
 
@@ -154,7 +122,7 @@ private:
     // --- Основная структура ---
     QListWidget* m_categoryList;        ///< Список категорий слева
     QStackedWidget* m_settingsStack;    ///< Стек страниц настроек справа
-    
+
     // --- Кнопки управления ---
     QPushButton* m_saveBtn;             ///< Кнопка "Сохранить"
     QPushButton* m_applyBtn;            ///< Кнопка "Применить"

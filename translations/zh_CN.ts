@@ -228,10 +228,6 @@ You can now login to the system.</source>
             <translation>密码不能超过 100 个字符</translation>
         </message>
         <message>
-            <source>Confirm password</source>
-            <translation>请确认密码</translation>
-        </message>
-        <message>
             <source>Passwords do not match</source>
             <translation>两次输入的密码不一致</translation>
         </message>

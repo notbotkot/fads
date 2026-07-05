@@ -228,10 +228,6 @@ You can now login to the system.</source>
             <translation>Пароль не должен превышать 100 символов</translation>
         </message>
         <message>
-            <source>Confirm password</source>
-            <translation>Подтвердите пароль</translation>
-        </message>
-        <message>
             <source>Passwords do not match</source>
             <translation>Пароли не совпадают</translation>
         </message>
