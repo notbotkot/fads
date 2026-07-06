@@ -27,9 +27,7 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     : QDialog(parent),
       m_hasUnsavedChanges(false)
 {
-    // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: делаем окно независимым
     setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-
     setupUI();
     loadSettings();
     qDebug() << "[SettingsDialog] Инициализирован.";
@@ -52,26 +50,21 @@ void SettingsDialog::setupUI()
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
-    // 1. Title Bar (кастомная панель с кнопками)
     setupTitleBar();
     mainLayout->addWidget(m_titleBar);
 
-    // Основной контейнер (категории + содержимое)
     QHBoxLayout* contentLayout = new QHBoxLayout();
     contentLayout->setSpacing(15);
     contentLayout->setContentsMargins(20, 20, 20, 20);
 
-    // Список категорий слева
     setupCategoryList();
     contentLayout->addWidget(m_categoryList);
 
-    // Стек страниц справа
     setupSettingsStack();
     contentLayout->addWidget(m_settingsStack, 1);
 
     mainLayout->addLayout(contentLayout, 1);
 
-    // Кнопки управления
     setupButtons();
     mainLayout->addLayout(setupButtonsLayout());
 }
@@ -92,7 +85,6 @@ void SettingsDialog::setupTitleBar()
     layout->setContentsMargins(10, 0, 0, 0);
     layout->setSpacing(0);
 
-    // Логотип и название
     QHBoxLayout* titleLayout = new QHBoxLayout();
     titleLayout->setSpacing(8);
 
@@ -106,10 +98,8 @@ void SettingsDialog::setupTitleBar()
 
     titleLayout->addSpacing(10);
     layout->addLayout(titleLayout);
-
     layout->addStretch();
 
-    // Кнопки управления окном
     QString btnStyle = R"(
         QPushButton {
             background-color: transparent;
@@ -139,22 +129,22 @@ void SettingsDialog::setupTitleBar()
         }
     )";
 
-    m_minimizeBtn = new QPushButton("➖", this);
+    m_minimizeBtn = new QPushButton("-", this);
     m_minimizeBtn->setFixedSize(46, 40);
     m_minimizeBtn->setStyleSheet(btnStyle);
-    m_minimizeBtn->setToolTip("Свернуть");
+    m_minimizeBtn->setToolTip("Minimize");
     connect(m_minimizeBtn, &QPushButton::clicked, this, &SettingsDialog::onMinimizeClicked);
 
-    m_maximizeBtn = new QPushButton("◻", this);
+    m_maximizeBtn = new QPushButton("□", this);
     m_maximizeBtn->setFixedSize(46, 40);
     m_maximizeBtn->setStyleSheet(btnStyle);
-    m_maximizeBtn->setToolTip("Развернуть");
+    m_maximizeBtn->setToolTip("Maximize");
     connect(m_maximizeBtn, &QPushButton::clicked, this, &SettingsDialog::onMaximizeClicked);
 
-    m_closeBtn = new QPushButton("x", this);
+    m_closeBtn = new QPushButton("×", this);
     m_closeBtn->setFixedSize(46, 40);
     m_closeBtn->setStyleSheet(closeBtnStyle);
-    m_closeBtn->setToolTip("Закрыть");
+    m_closeBtn->setToolTip("Close");
     connect(m_closeBtn, &QPushButton::clicked, this, &SettingsDialog::onCloseClicked);
 
     layout->addWidget(m_minimizeBtn);
@@ -162,26 +152,20 @@ void SettingsDialog::setupTitleBar()
     layout->addWidget(m_closeBtn);
 }
 
-void SettingsDialog::onMinimizeClicked()
-{
-    showMinimized();
-}
+void SettingsDialog::onMinimizeClicked() { showMinimized(); }
 
 void SettingsDialog::onMaximizeClicked()
 {
     if (isMaximized()) {
         showNormal();
-        m_maximizeBtn->setText("◻");
+        m_maximizeBtn->setText("□");
     } else {
         showMaximized();
         m_maximizeBtn->setText("❐");
     }
 }
 
-void SettingsDialog::onCloseClicked()
-{
-    reject();
-}
+void SettingsDialog::onCloseClicked() { reject(); }
 
 // ==================== ПЕРЕТАСКИВАНИЕ ОКНА ====================
 void SettingsDialog::mousePressEvent(QMouseEvent *event)
@@ -214,6 +198,7 @@ void SettingsDialog::mouseReleaseEvent(QMouseEvent *event)
     QDialog::mouseReleaseEvent(event);
 }
 
+// ==================== КАТЕГОРИИ И СТРАНИЦЫ ====================
 void SettingsDialog::setupCategoryList()
 {
     m_categoryList = new QListWidget(this);
@@ -238,7 +223,7 @@ void SettingsDialog::setupCategoryList()
         }
     )");
 
-    m_categoryList->addItem(tr("👤 Profile"));
+    m_categoryList->addItem(tr(" Profile"));
     m_categoryList->addItem(tr("🔐 Encryption"));
     m_categoryList->addItem(tr("💻 Sessions"));
     m_categoryList->addItem(tr("🛡 Security"));
@@ -261,6 +246,7 @@ void SettingsDialog::setupSettingsStack()
     m_settingsStack->addWidget(createAboutPage());
 }
 
+// ==================== КНОПКИ ====================
 void SettingsDialog::setupButtons()
 {
     m_cancelBtn = new QPushButton(tr("Cancel"), this);
@@ -358,7 +344,7 @@ QWidget* SettingsDialog::createProfilePage()
     m_avatarPreview = new QLabel(page);
     m_avatarPreview->setFixedSize(80, 80);
     m_avatarPreview->setStyleSheet("font-size: 40px; background-color: #525252; border-radius: 40px; qproperty-alignment: AlignCenter; color: #ffffff;");
-    m_avatarPreview->setText("❤");
+    m_avatarPreview->setText("👤");
     avatarLayout->addWidget(m_avatarPreview);
 
     QVBoxLayout* avatarBtnLayout = new QVBoxLayout();
@@ -403,16 +389,14 @@ QWidget* SettingsDialog::createProfilePage()
         m_hasUnsavedChanges = true;
     });
 
-    formLayout->addRow(tr("Nickname:"), m_nicknameEdit);
+    formLayout->addRow(tr("Nickname (optional):"), m_nicknameEdit);
     groupLayout->addLayout(formLayout);
-
     layout->addWidget(profileGroup);
 
-    QLabel* infoLabel = new QLabel(tr(" Changing the nickname may affect existing sessions"), page);
+    QLabel* infoLabel = new QLabel(tr("Changing the nickname may affect existing sessions"), page);
     infoLabel->setStyleSheet("color: #f44336; font-size: 12px;");
     infoLabel->setWordWrap(true);
     layout->addWidget(infoLabel);
-
     layout->addStretch();
 
     return page;
@@ -493,7 +477,6 @@ QWidget* SettingsDialog::createEncryptionPage()
     algoLayout->addRow(tr("Memory:"), m_memoryLabel);
 
     groupLayout->addLayout(algoLayout);
-
     layout->addWidget(encryptionGroup);
 
     QGroupBox* rotationGroup = new QGroupBox(tr("Key Rotation"), page);
@@ -533,7 +516,7 @@ QWidget* SettingsDialog::createEncryptionPage()
     m_rotationOnIdleCheck->setStyleSheet("color: #ffffff; font-size: 13px;");
     rotationLayout->addWidget(m_rotationOnIdleCheck);
 
-    QLabel* rotationInfo = new QLabel(tr(" Key rotation increases security but requires a new key exchange with contacts"), page);
+    QLabel* rotationInfo = new QLabel(tr("Key rotation increases security but requires a new key exchange with contacts"), page);
     rotationInfo->setStyleSheet("color: #ff9800; font-size: 11px;");
     rotationInfo->setWordWrap(true);
     rotationLayout->addWidget(rotationInfo);
@@ -635,7 +618,6 @@ QWidget* SettingsDialog::createSessionsPage()
     layout->addWidget(m_sessionsInfoLabel);
 
     refreshSessionsList();
-
     return page;
 }
 
@@ -722,9 +704,10 @@ QWidget* SettingsDialog::createSecurityPage()
     m_securityInfoLabel = new QLabel(page);
     m_securityInfoLabel->setStyleSheet("color: #4caf50; font-size: 12px;");
     m_securityInfoLabel->setWordWrap(true);
-    m_securityInfoLabel->setText(tr("✓ All data is encrypted locally\n✓ Private keys are protected by Argon2id\n✓ Sessions use ChaCha20-Poly1305"));
+    m_securityInfoLabel->setText(tr("All data is encrypted locally\n"
+                                     "Private keys are protected by Argon2id\n"
+                                     "Sessions use ChaCha20-Poly1305"));
     layout->addWidget(m_securityInfoLabel);
-
     layout->addStretch();
 
     return page;
@@ -783,7 +766,7 @@ QWidget* SettingsDialog::createLanguagePage()
     connect(m_languageCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsDialog::onLanguageChanged);
 
-    formLayout->addRow(tr("Language:"),  m_languageCombo);
+    formLayout->addRow(tr("Language:"), m_languageCombo);
     groupLayout->addLayout(formLayout);
 
     m_languageInfoLabel = new QLabel(tr("Changing the language will apply after restarting the application."), page);
@@ -865,7 +848,12 @@ void SettingsDialog::loadSettings()
 {
     Config& config = Config::instance();
 
-    m_nicknameEdit->setText(Application::instance().currentNickname());
+    QString currentNickname = Application::instance().currentNickname();
+    if (!currentNickname.isEmpty()) {
+        m_nicknameEdit->setText(currentNickname);
+    } else {
+        m_nicknameEdit->clear();
+    }
 
     int level = config.encryptionLevel();
     m_encryptionLevelCombo->setCurrentIndex(level - 1);
@@ -886,18 +874,23 @@ void SettingsDialog::loadSettings()
     updateInfoLabels();
 
     m_hasUnsavedChanges = false;
-
     qDebug() << "[SettingsDialog] Settings loaded.";
 }
 
 void SettingsDialog::saveSettings()
 {
-    if (!validateFields()) {
-        return;
+    // Валидируем никнейм только если он не пустой
+    QString nickname = m_nicknameEdit->text().trimmed();
+    if (!nickname.isEmpty()) {
+        if (nickname.length() < 3) {
+            QMessageBox::warning(this, tr("Validation Error"), tr("Nickname must be at least 3 characters"));
+            return;
+        }
     }
 
     Config& config = Config::instance();
 
+    // Сохраняем настройки шифрования
     int newLevel = m_encryptionLevelCombo->currentIndex() + 1;
     bool levelChanged = (newLevel != config.encryptionLevel());
     config.setEncryptionLevel(newLevel);
@@ -908,6 +901,7 @@ void SettingsDialog::saveSettings()
     config.setMessageLimitPerSession(m_messageLimitSpin->value());
     config.setAutoRenewSessions(m_autoRenewCheck->isChecked());
 
+    // Сохраняем язык
     QString newLang = m_languageCombo->currentData().toString();
     if (newLang != config.language()) {
         config.setLanguage(newLang);
@@ -1066,13 +1060,11 @@ void SettingsDialog::onAutoRotationToggled(bool checked)
 void SettingsDialog::refreshSessionsList()
 {
     m_sessionsList->clear();
-
     SessionDAO* sessionDAO = Application::instance().sessionDAO();
     if (!sessionDAO) {
         m_sessionsInfoLabel->setText(tr("Session manager unavailable"));
         return;
     }
-
     m_sessionsInfoLabel->setText(tr("Active sessions: 0\n"
                                     "Sessions are created automatically when exchanging messages with contacts."));
 }
@@ -1127,13 +1119,17 @@ void SettingsDialog::updateInfoLabels()
 bool SettingsDialog::validateFields()
 {
     QString nickname = m_nicknameEdit->text().trimmed();
+
+    // Если никнейм пустой - это ОК (пользователь ещё не зарегистрировался)
     if (nickname.isEmpty()) {
-        QMessageBox::warning(this, tr("Validation Error"), tr("Nickname cannot be empty"));
-        return false;
+        return true;
     }
+
+    // Если никнейм не пустой, проверяем его длину
     if (nickname.length() < 3) {
         QMessageBox::warning(this, tr("Validation Error"), tr("Nickname must be at least 3 characters"));
         return false;
     }
+
     return true;
 }

@@ -331,9 +331,9 @@ void ProfileWidget::updateEncryptionIndicator()
     QString icon;
     switch (m_encryptionLevel) {
         case 1: icon = "🔓"; break; // Открытый замок для COMMERCIAL
-        case 2: icon = "🔐"; break; // Замок для GOVERNMENT
+        case 2: icon = "💼"; break; // Замок для GOVERNMENT
         case 3: icon = "🛡"; break;  // Щит для MILITARY
-        case 4: icon = "⚛"; break;  // Атом для QUANTUM_IMMUNE
+        case 4: icon = "🔐"; break;  // Атом для QUANTUM_IMMUNE
         default: icon = "🔒";
     }
     m_encryptionLevelLabel->setText(icon);

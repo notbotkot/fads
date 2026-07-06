@@ -1,5 +1,4 @@
 #include "Config.h"
-
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -8,23 +7,20 @@
 #include <QDebug>
 #include <QStandardPaths>
 #include <QCoreApplication>
+#include <QDir>
 
 // ==================== СИНГЛТОН ====================
-
 Config& Config::instance()
 {
-    // Потокобезопасный синглтон (C++11 Magic Statics)
     static Config instance;
     return instance;
 }
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
-
 Config::Config()
     : QObject(nullptr),
       m_settings(nullptr),
       m_isInitialized(false),
-      // Инициализация значений по умолчанию (будут перезаписаны при loadDefaults)
       m_encryptionLevel(2),
       m_autoKeyRotation(true),
       m_keyRotationIntervalHours(24),
@@ -92,7 +88,6 @@ Config::~Config()
 }
 
 // ==================== ИНИЦИАЛИЗАЦИЯ ====================
-
 void Config::initialize()
 {
     QMutexLocker locker(&m_mutex);
@@ -104,13 +99,8 @@ void Config::initialize()
     
     qDebug() << "[Config] Инициализация...";
     
-    // Инициализируем QSettings
     initQSettings();
-    
-    // Загружаем настройки по умолчанию из JSON
     loadDefaults();
-    
-    // Загружаем пользовательские настройки (перезаписывают defaults)
     loadUserSettings();
     
     m_isInitialized = true;
@@ -127,13 +117,36 @@ bool Config::isInitialized() const
     return m_isInitialized;
 }
 
-// ==================== ВНУТРЕННИЕ МЕТОДЫ ====================
+// ==================== ЯВНОЕ СОХРАНЕНИЕ ====================
+bool Config::save()
+{
+    QMutexLocker locker(&m_mutex);
+    
+    if (!m_settings) {
+        qWarning() << "[Config] QSettings не инициализирован, пытаемся пересоздать...";
+        initQSettings();
+        if (!m_settings) {
+            qCritical() << "[Config] ✗ Не удалось создать QSettings!";
+            return false;
+        }
+    }
+    
+    saveToQSettings();
+    
+    // Проверяем статус после сохранения
+    if (m_settings->status() == QSettings::AccessError) {
+        qCritical() << "[Config]  Ошибка доступа при сохранении:" << m_settings->fileName();
+        return false;
+    }
+    
+    qDebug() << "[Config] ✓ Настройки сохранены в:" << m_settings->fileName();
+    return true;
+}
 
+// ==================== ВНУТРЕННИЕ МЕТОДЫ ====================
 void Config::loadDefaults()
 {
-    // Загружаем default_settings.json из ресурсов Qt
     QFile file(":/config/default_settings.json");
-    
     if (!file.open(QIODevice::ReadOnly)) {
         qWarning() << "[Config] Не удалось открыть default_settings.json, используются hardcoded defaults";
         return;
@@ -144,7 +157,6 @@ void Config::loadDefaults()
     
     QJsonParseError error;
     QJsonDocument doc = QJsonDocument::fromJson(jsonData, &error);
-    
     if (error.error != QJsonParseError::NoError) {
         qWarning() << "[Config] Ошибка парсинга JSON:" << error.errorString();
         return;
@@ -152,7 +164,6 @@ void Config::loadDefaults()
     
     m_defaultConfig = doc.object();
     
-    // Загружаем значения из JSON в переменные
     QJsonObject encryption = m_defaultConfig["encryption"].toObject();
     m_encryptionLevel = encryption["level"].toInt(2);
     m_autoKeyRotation = encryption["auto_key_rotation"].toBool(true);
@@ -257,7 +268,6 @@ void Config::loadUserSettings()
         return;
     }
     
-    // Загружаем все настройки из QSettings (перезаписывают defaults)
     m_encryptionLevel = m_settings->value("encryption/level", m_encryptionLevel).toInt();
     m_autoKeyRotation = m_settings->value("encryption/auto_key_rotation", m_autoKeyRotation).toBool();
     m_keyRotationIntervalHours = m_settings->value("encryption/key_rotation_interval_hours", m_keyRotationIntervalHours).toInt();
@@ -400,28 +410,83 @@ void Config::saveToQSettings()
     m_settings->setValue("advanced/developer_tools", m_developerTools);
     m_settings->setValue("advanced/experimental_features", m_experimentalFeatures);
     
+    // Немедленно сохраняем на диск
     m_settings->sync();
-    
-    qDebug() << "[Config] Настройки сохранены в QSettings";
 }
 
 void Config::initQSettings()
 {
-    QString settingsPath = getAppDataPath() + "/settings.ini";
+    // Удаляем старый QSettings если есть
+    if (m_settings) {
+        m_settings->sync();
+        delete m_settings;
+        m_settings = nullptr;
+    }
+    
+    // ИСПРАВЛЕНИЕ: Используем надежный путь для настроек
+    // Сначала пытаемся использовать AppDataLocation
+    QString appDataPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    
+    // Если AppDataLocation недоступен, используем HomeLocation
+    if (appDataPath.isEmpty()) {
+        appDataPath = QStandardPaths::writableLocation(QStandardPaths::HomeLocation) + "/.rupie_messenger";
+    }
+    
+    // Явно создаем директорию
+    QDir dir(appDataPath);
+    if (!dir.exists()) {
+        if (!dir.mkpath(".")) {
+            qCritical() << "[Config] ✗ Не удалось создать директорию:" << appDataPath;
+            // Fallback: используем временную директорию
+            appDataPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/rupie_messenger";
+            dir.setPath(appDataPath);
+            dir.mkpath(".");
+            qWarning() << "[Config] Используем fallback путь:" << appDataPath;
+        }
+    }
+    
+    QString settingsPath = appDataPath + "/settings.ini";
+    
+    // Проверяем, что директория доступна для записи
+    QFile testFile(appDataPath + "/test_write.tmp");
+    if (!testFile.open(QIODevice::WriteOnly)) {
+        qCritical() << "[Config] ✗ Директория недоступна для записи:" << appDataPath;
+        // Fallback на временную директорию
+        appDataPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/rupie_messenger";
+        dir.setPath(appDataPath);
+        dir.mkpath(".");
+        settingsPath = appDataPath + "/settings.ini";
+        qWarning() << "[Config] Используем fallback путь:" << appDataPath;
+    } else {
+        testFile.close();
+        testFile.remove();
+    }
+    
     m_settings = new QSettings(settingsPath, QSettings::IniFormat);
     
-    qDebug() << "[Config] QSettings инициализирован:" << settingsPath;
+    // Проверяем статус QSettings
+    if (m_settings->status() != QSettings::NoError) {
+        qCritical() << "[Config] ✗ Ошибка создания QSettings:" << m_settings->status();
+        delete m_settings;
+        m_settings = nullptr;
+        return;
+    }
+    
+    qDebug() << "[Config] ✓ QSettings инициализирован:" << settingsPath;
+    qDebug() << "[Config]   Статус:" << m_settings->status();
 }
 
 QString Config::getAppDataPath() const
 {
     QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (path.isEmpty()) {
+        path = QStandardPaths::writableLocation(QStandardPaths::HomeLocation) + "/.rupie_messenger";
+    }
     QDir().mkpath(path);
     return path;
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (ШИФРОВАНИЕ) ====================
-
 int Config::encryptionLevel() const
 {
     QMutexLocker locker(&m_mutex);
@@ -564,7 +629,6 @@ void Config::setAutoRenewSessions(bool enabled)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (СЕТЬ) ====================
-
 QString Config::serverHost() const
 {
     QMutexLocker locker(&m_mutex);
@@ -668,7 +732,6 @@ void Config::setPingIntervalSeconds(int seconds)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (UI) ====================
-
 QString Config::language() const
 {
     QMutexLocker locker(&m_mutex);
@@ -857,7 +920,6 @@ void Config::setShowNotificationPreview(bool show)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (БЕЗОПАСНОСТЬ) ====================
-
 bool Config::profileEncrypted() const
 {
     QMutexLocker locker(&m_mutex);
@@ -1046,7 +1108,6 @@ void Config::setSecureDelete(bool enabled)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (БАЗА ДАННЫХ) ====================
-
 QString Config::databasePath() const
 {
     QMutexLocker locker(&m_mutex);
@@ -1112,7 +1173,6 @@ void Config::setDatabaseBackupIntervalHours(int hours)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (ЛОГИРОВАНИЕ) ====================
-
 bool Config::loggingEnabled() const
 {
     QMutexLocker locker(&m_mutex);
@@ -1210,7 +1270,6 @@ void Config::setLogRotationEnabled(bool enabled)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (ОКНО) ====================
-
 int Config::windowWidth() const
 {
     QMutexLocker locker(&m_mutex);
@@ -1292,7 +1351,6 @@ void Config::setRememberWindowPosition(bool remember)
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ (ПРОДВИНУТЫЕ) ====================
-
 bool Config::debugMode() const
 {
     QMutexLocker locker(&m_mutex);
@@ -1342,7 +1400,6 @@ void Config::setExperimentalFeatures(bool enabled)
 }
 
 // ==================== УТИЛИТЫ ====================
-
 QVariant Config::value(const QString& key, const QVariant& defaultValue) const
 {
     QMutexLocker locker(&m_mutex);
@@ -1367,15 +1424,9 @@ void Config::setValue(const QString& key, const QVariant& value)
 void Config::resetToDefaults()
 {
     QMutexLocker locker(&m_mutex);
-    
-    // Перезагружаем из JSON
     loadDefaults();
-    
-    // Сохраняем в QSettings
     saveToQSettings();
-    
     emit settingsChanged();
-    
     qDebug() << "[Config] Настройки сброшены к значениям по умолчанию";
 }
 
