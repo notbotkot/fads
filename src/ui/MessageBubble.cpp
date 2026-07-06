@@ -1,7 +1,5 @@
 #include "MessageBubble.h"
-
 #include "models/Message.h"
-
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QMenu>
@@ -9,9 +7,87 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QDebug>
+#include <QPixmap>
+#include <QPainter>
+#include <QPainterPath>
+
+// ==================== КОНСТАНТЫ ====================
+/// Путь к аватару по умолчанию в ресурсах Qt
+static const QString DEFAULT_AVATAR_PATH = ":/images/default_avatar.png";
+
+/// Размер аватара в пикселях
+static const int AVATAR_SIZE = 40;
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+
+/**
+ * @brief Создает круглую аватарку из изображения
+ * @param imagePath Путь к изображению (может быть путь к ресурсу Qt)
+ * @param size Размер аватарки
+ * @return Pixmap с круглой аватаркой
+ */
+static QPixmap createCircularAvatar(const QString& imagePath, int size)
+{
+    QPixmap pixmap;
+    
+    // Пытаемся загрузить изображение
+    if (!imagePath.isEmpty()) {
+        pixmap.load(imagePath);
+    }
+    
+    // Если не загрузилось, используем аватар по умолчанию
+    if (pixmap.isNull()) {
+        pixmap.load(DEFAULT_AVATAR_PATH);
+    }
+    
+    // Если даже дефолтный не загрузился, создаем placeholder
+    if (pixmap.isNull()) {
+        QPixmap placeholder(size, size);
+        placeholder.fill(QColor("#2a82da"));
+        
+        QPainter painter(&placeholder);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::white);
+        painter.setFont(QFont("Arial", size / 2, QFont::Bold));
+        painter.drawText(placeholder.rect(), Qt::AlignCenter, "");
+        
+        return placeholder;
+    }
+    
+    // Масштабируем с сохранением пропорций
+    QPixmap scaled = pixmap.scaled(
+        size, size,
+        Qt::KeepAspectRatioByExpanding,
+        Qt::SmoothTransformation
+    );
+    
+    // Обрезаем по центру до квадрата
+    QPixmap cropped = scaled.copy(
+        (scaled.width() - size) / 2,
+        (scaled.height() - size) / 2,
+        size,
+        size
+    );
+    
+    // Создаем круглую маску
+    QPixmap circularAvatar(size, size);
+    circularAvatar.fill(Qt::transparent);
+    
+    QPainter painter(&circularAvatar);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    
+    // Рисуем круглую маску
+    QPainterPath path;
+    path.addEllipse(0, 0, size, size);
+    painter.setClipPath(path);
+    painter.drawPixmap(0, 0, cropped);
+    painter.end();
+    
+    return circularAvatar;
+}
 
 // ==================== КОНСТРУКТОРЫ / ДЕСТРУКТОР ====================
-
 MessageBubble::MessageBubble(QWidget *parent)
     : QWidget(parent),
       m_deliveryStatus(Message::StatusPending),
@@ -38,7 +114,6 @@ MessageBubble::~MessageBubble()
 }
 
 // ==================== ГЕТТЕРЫ И СЕТТЕРЫ ====================
-
 QString MessageBubble::content() const
 {
     return m_content;
@@ -95,7 +170,7 @@ QString MessageBubble::formattedTime() const
 QString MessageBubble::statusIndicator() const
 {
     switch (static_cast<Message::DeliveryStatus>(m_deliveryStatus)) {
-        case Message::StatusPending:   return "⏳";
+        case Message::StatusPending:   return "";
         case Message::StatusSent:      return "✓";
         case Message::StatusDelivered: return "✓✓";
         case Message::StatusRead:      return "✓✓";
@@ -105,7 +180,6 @@ QString MessageBubble::statusIndicator() const
 }
 
 // ==================== УТИЛИТЫ ====================
-
 void MessageBubble::updateFromMessage(const Message& message)
 {
     m_content = message.content();
@@ -149,10 +223,8 @@ void MessageBubble::updateDeliveryStatus(int status)
 {
     if (m_deliveryStatus != status) {
         m_deliveryStatus = status;
-        
         if (m_statusLabel) {
             m_statusLabel->setText(statusIndicator());
-            
             // Меняем цвет в зависимости от статуса
             if (m_deliveryStatus == Message::StatusRead) {
                 m_statusLabel->setStyleSheet("color: #4fc3f7; font-size: 11px;");
@@ -166,12 +238,11 @@ void MessageBubble::updateDeliveryStatus(int status)
 }
 
 // ==================== ПОСТРОЕНИЕ UI ====================
-
 void MessageBubble::setupUI()
 {
     setStyleSheet("background-color: transparent;");
     setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(this, &QWidget::customContextMenuRequested, 
+    connect(this, &QWidget::customContextMenuRequested,
             this, &MessageBubble::onContextMenu);
 }
 
@@ -242,7 +313,6 @@ void MessageBubble::setupSystemMessage()
 {
     QHBoxLayout* mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0, 4, 0, 4);
-    
     mainLayout->addStretch();
     
     m_systemMessageLabel = new QLabel(m_content, this);
@@ -252,7 +322,6 @@ void MessageBubble::setupSystemMessage()
     mainLayout->addWidget(m_systemMessageLabel);
     
     mainLayout->addStretch();
-    
     applyStyle();
 }
 
@@ -296,23 +365,20 @@ void MessageBubble::setupRegularMessage()
         mainLayout->addWidget(m_contentLabel);
         
     } else {
-        // Входящее: [Аватарка] [Контент] [Время] [Stretch]
+        // Входящее: [Аватар] [Имя + Контент + Время] [Stretch]
         
         // Аватарка (только если showHeader)
         if (m_showHeader) {
-            m_avatarLabel = new QLabel("👤", this);
-            m_avatarLabel->setFixedSize(32, 32);
-            m_avatarLabel->setStyleSheet(
-                "background-color: #2a82da; "
-                "border-radius: 16px; "
-                "font-size: 16px; "
-                "qproperty-alignment: AlignCenter;"
-            );
-            mainLayout->addWidget(m_avatarLabel);
+            QLabel* avatarLabel = new QLabel(this);
+            QPixmap avatar = createCircularAvatar("", AVATAR_SIZE);
+            avatarLabel->setPixmap(avatar);
+            avatarLabel->setFixedSize(AVATAR_SIZE, AVATAR_SIZE);
+            avatarLabel->setStyleSheet("background-color: transparent;");
+            mainLayout->addWidget(avatarLabel);
         } else {
-            // Отступ вместо аватарки для выравнивания
+            // Пустое пространство вместо аватарки
             QLabel* spacer = new QLabel(this);
-            spacer->setFixedSize(32, 32);
+            spacer->setFixedSize(AVATAR_SIZE, AVATAR_SIZE);
             spacer->setStyleSheet("background-color: transparent;");
             mainLayout->addWidget(spacer);
         }
@@ -358,7 +424,6 @@ void MessageBubble::setupRegularMessage()
 }
 
 // ==================== ОБРАБОТКА UI СОБЫТИЙ ====================
-
 void MessageBubble::onContextMenu(const QPoint& pos)
 {
     if (m_isSystemMessage) {

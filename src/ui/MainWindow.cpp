@@ -22,12 +22,12 @@
 #include <QDebug>
 #include <QMessageBox>
 #include <QApplication>
-#include <QScreen>
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       m_titleBar(nullptr),
+      m_titleLabel(nullptr),
       m_minimizeBtn(nullptr),
       m_maximizeBtn(nullptr),
       m_closeBtn(nullptr),
@@ -51,6 +51,8 @@ MainWindow::MainWindow(QWidget *parent)
 {
     // Убираем стандартную рамку окна
     setWindowFlags(Qt::FramelessWindowHint);
+    // Делаем фон прозрачным для title bar
+    setAttribute(Qt::WA_TranslucentBackground);
     
     qDebug() << "[MainWindow] Создание главного окна...";
 }
@@ -110,10 +112,10 @@ void MainWindow::initialize()
 void MainWindow::setupTitleBar()
 {
     m_titleBar = new QWidget(this);
-    m_titleBar->setFixedHeight(32);
+    m_titleBar->setFixedHeight(40);
     m_titleBar->setStyleSheet(R"(
         QWidget {
-            background-color: #1a1a1a;
+            background-color: #1e1e1e;
             border-bottom: 1px solid #2d2d2d;
         }
     )");
@@ -122,68 +124,71 @@ void MainWindow::setupTitleBar()
     layout->setContentsMargins(10, 0, 0, 0);
     layout->setSpacing(0);
     
-    // Логотип и название
+    // Логотип и название (можно перетаскивать за это)
     QHBoxLayout* titleLayout = new QHBoxLayout();
-    QLabel* iconLabel = new QLabel("🔐");
-    iconLabel->setStyleSheet("font-size: 16px; color: #2a82da;");
-    QLabel* titleLabel = new QLabel("RUPIE Messenger");
-    titleLabel->setStyleSheet("color: #ffffff; font-size: 13px; font-weight: bold;");
+    titleLayout->setSpacing(8);
     
+    // Иконка приложения (эмодзи или текст)
+    QLabel* iconLabel = new QLabel("🔐", this);
+    iconLabel->setStyleSheet("font-size: 18px; color: #2a82da;");
     titleLayout->addWidget(iconLabel);
-    titleLayout->addWidget(titleLabel);
+    
+    // Название приложения
+    m_titleLabel = new QLabel("RUPIE Messenger", this);
+    m_titleLabel->setStyleSheet("color: #ffffff; font-size: 13px; font-weight: bold;");
+    titleLayout->addWidget(m_titleLabel);
+    
     titleLayout->addSpacing(10);
     layout->addLayout(titleLayout);
     
     layout->addStretch();
     
     // Кнопки управления окном
-    m_minimizeBtn = new QPushButton("─");
-    m_minimizeBtn->setFixedSize(46, 32);
-    m_minimizeBtn->setStyleSheet(R"(
+    QString btnStyle = R"(
+        QPushButton {
+            background-color: transparent;
+            color: #ffffff;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0 15px;
+        }
+        QPushButton:hover {
+            background-color: #2d2d2d;
+        }
+    )";
+    
+    QString closeBtnStyle = R"(
         QPushButton {
             background-color: transparent;
             color: #ffffff;
             border: none;
             font-size: 16px;
             font-weight: bold;
-        }
-        QPushButton:hover {
-            background-color: #2d2d2d;
-        }
-    )");
-    connect(m_minimizeBtn, &QPushButton::clicked, this, &MainWindow::onMinimizeClicked);
-    
-    m_maximizeBtn = new QPushButton("□");
-    m_maximizeBtn->setFixedSize(46, 32);
-    m_maximizeBtn->setStyleSheet(R"(
-        QPushButton {
-            background-color: transparent;
-            color: #ffffff;
-            border: none;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        QPushButton:hover {
-            background-color: #2d2d2d;
-        }
-    )");
-    connect(m_maximizeBtn, &QPushButton::clicked, this, &MainWindow::onMaximizeClicked);
-    
-    m_closeBtn = new QPushButton("×");
-    m_closeBtn->setFixedSize(46, 32);
-    m_closeBtn->setStyleSheet(R"(
-        QPushButton {
-            background-color: transparent;
-            color: #ffffff;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
+            padding: 0 15px;
         }
         QPushButton:hover {
             background-color: #e81123;
             color: #ffffff;
         }
-    )");
+    )";
+    
+    m_minimizeBtn = new QPushButton("➖", this);
+    m_minimizeBtn->setFixedSize(46, 40);
+    m_minimizeBtn->setStyleSheet(btnStyle);
+    m_minimizeBtn->setToolTip("Свернуть");
+    connect(m_minimizeBtn, &QPushButton::clicked, this, &MainWindow::onMinimizeClicked);
+    
+    m_maximizeBtn = new QPushButton("◻", this);
+    m_maximizeBtn->setFixedSize(46, 40);
+    m_maximizeBtn->setStyleSheet(btnStyle);
+    m_maximizeBtn->setToolTip("Развернуть");
+    connect(m_maximizeBtn, &QPushButton::clicked, this, &MainWindow::onMaximizeClicked);
+    
+    m_closeBtn = new QPushButton("x", this);
+    m_closeBtn->setFixedSize(46, 40);
+    m_closeBtn->setStyleSheet(closeBtnStyle);
+    m_closeBtn->setToolTip("Закрыть");
     connect(m_closeBtn, &QPushButton::clicked, this, &MainWindow::onCloseClicked);
     
     layout->addWidget(m_minimizeBtn);
@@ -200,10 +205,12 @@ void MainWindow::onMaximizeClicked()
 {
     if (m_isMaximized) {
         showNormal();
-        m_maximizeBtn->setText("□");
+        m_maximizeBtn->setText("◻");
+        m_maximizeBtn->setToolTip("Развернуть");
     } else {
         showMaximized();
         m_maximizeBtn->setText("❐");
+        m_maximizeBtn->setToolTip("Восстановить");
     }
     m_isMaximized = !m_isMaximized;
 }
@@ -217,7 +224,8 @@ void MainWindow::onCloseClicked()
 void MainWindow::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        if (event->pos().y() <= m_titleBar->height()) {
+        // Проверяем, что клик был по title bar
+        if (event->position().y() <= m_titleBar->height()) {
             m_dragPosition = event->globalPosition().toPoint() - frameGeometry().topLeft();
             event->accept();
         }
@@ -228,7 +236,8 @@ void MainWindow::mousePressEvent(QMouseEvent *event)
 void MainWindow::mouseMoveEvent(QMouseEvent *event)
 {
     if (event->buttons() & Qt::LeftButton) {
-        if (event->pos().y() <= m_titleBar->height()) {
+        // Проверяем, что клик был по title bar
+        if (event->position().y() <= m_titleBar->height()) {
             move(event->globalPosition().toPoint() - m_dragPosition);
             event->accept();
         }
@@ -247,7 +256,7 @@ void MainWindow::setupTopBar()
 {
     m_topBar = new QWidget(this);
     m_topBar->setFixedHeight(60);
-    m_topBar->setStyleSheet("background-color: #1a1a1a; border-bottom: 1px solid #2d2d2d;");
+    m_topBar->setStyleSheet("background-color: #252525; border-bottom: 1px solid #3d3d3d;");
 
     QHBoxLayout* topLayout = new QHBoxLayout(m_topBar);
     topLayout->setContentsMargins(10, 0, 10, 0);

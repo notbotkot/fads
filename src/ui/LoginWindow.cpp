@@ -21,12 +21,12 @@ LoginWindow::LoginWindow(QWidget *parent)
     setupUI();
     connectSignals();
     
-    qDebug() << "[LoginWindow] Инициализирован.";
+    qDebug() << "[LoginWindow] Initialized.";
 }
 
 LoginWindow::~LoginWindow()
 {
-    qDebug() << "[LoginWindow] Уничтожен.";
+    qDebug() << "[LoginWindow] Destroyed.";
 }
 
 // ==================== ПОСТРОЕНИЕ UI ====================
@@ -53,7 +53,7 @@ void LoginWindow::setupUI()
     m_titleLabel->setAlignment(Qt::AlignCenter);
     mainLayout->addWidget(m_titleLabel);
 
-    m_subtitleLabel = new QLabel("Безопасный анонимный чат", this);
+    m_subtitleLabel = new QLabel("Secure Anonymous Chat", this);
     m_subtitleLabel->setStyleSheet("font-size: 14px; color: #888888;");
     m_subtitleLabel->setAlignment(Qt::AlignCenter);
     mainLayout->addWidget(m_subtitleLabel);
@@ -70,7 +70,7 @@ void LoginWindow::setupUI()
 
     // Поле "Никнейм"
     m_usernameEdit = new QLineEdit(this);
-    m_usernameEdit->setPlaceholderText("Никнейм");
+    m_usernameEdit->setPlaceholderText("Nickname");
     m_usernameEdit->setStyleSheet(R"(
         QLineEdit {
             background-color: #2d2d2d;
@@ -88,19 +88,19 @@ void LoginWindow::setupUI()
 
     // Поле "Пароль"
     m_passwordEdit = new QLineEdit(this);
-    m_passwordEdit->setPlaceholderText("Пароль");
+    m_passwordEdit->setPlaceholderText("Password");
     m_passwordEdit->setEchoMode(QLineEdit::Password);
     m_passwordEdit->setStyleSheet(m_usernameEdit->styleSheet());
     formLayout->addWidget(m_passwordEdit);
 
     // Чекбокс "Запомнить меня"
-    m_rememberMeCheck = new QCheckBox("Запомнить меня", this);
+    m_rememberMeCheck = new QCheckBox("Remember me", this);
     m_rememberMeCheck->setStyleSheet("color: #aaaaaa; font-size: 13px;");
     m_rememberMeCheck->setChecked(true); // По умолчанию включено
     formLayout->addWidget(m_rememberMeCheck);
 
     // Кнопка "Войти" / "Зарегистрироваться"
-    m_loginBtn = new QPushButton("Войти", this);
+    m_loginBtn = new QPushButton("Login", this);
     m_loginBtn->setStyleSheet(R"(
         QPushButton {
             background-color: #2a82da;
@@ -124,13 +124,13 @@ void LoginWindow::setupUI()
     formLayout->addWidget(m_loginBtn);
 
     // Кнопка "Зарегистрироваться" (скрыта по умолчанию)
-    m_registerBtn = new QPushButton("Зарегистрироваться", this);
+    m_registerBtn = new QPushButton("Register", this);
     m_registerBtn->setStyleSheet(m_loginBtn->styleSheet());
     m_registerBtn->setVisible(false);
     formLayout->addWidget(m_registerBtn);
 
     // Кнопка переключения режима
-    m_toggleModeBtn = new QPushButton("Нет аккаунта? Зарегистрироваться", this);
+    m_toggleModeBtn = new QPushButton("No account? Register", this);
     m_toggleModeBtn->setStyleSheet(R"(
         QPushButton {
             background-color: transparent;
@@ -303,13 +303,13 @@ void LoginWindow::onLoginFailed(const QString& errorMessage)
 
 void LoginWindow::onRegistrationSuccessful(const QString& username)
 {
-    qDebug() << "[LoginWindow] Регистрация успешна:" << username;
+    qDebug() << "[LoginWindow] Registration is successful:" << username;
     clearFields();
     emit registrationSuccessful(username);
     
     // Показываем уведомление
-    QMessageBox::information(this, "Регистрация", 
-        "Регистрация прошла успешно!\nТеперь вы можете войти в систему.");
+    QMessageBox::information(this, "Registration", 
+        "Registration was successful!\nYou can now login.");
     
     // Переключаемся в режим входа
     setMode(false);
@@ -359,14 +359,14 @@ void LoginWindow::setMode(bool isRegistrationMode)
     if (isRegistrationMode) {
         m_loginBtn->setVisible(false);
         m_registerBtn->setVisible(true);
-        m_toggleModeBtn->setText("Уже есть аккаунт? Войти");
-        m_titleLabel->setText("Регистрация");
-        m_subtitleLabel->setText("Создайте анонимный аккаунт");
+        m_toggleModeBtn->setText("Do you already have an account? Login");
+        m_titleLabel->setText("Registration");
+        m_subtitleLabel->setText("Create an anonymous account");
     } else {
         m_loginBtn->setVisible(true);
         m_registerBtn->setVisible(false);
-        m_toggleModeBtn->setText("Нет аккаунта? Зарегистрироваться");
+        m_toggleModeBtn->setText("No account? Register");
         m_titleLabel->setText("RUPIE Messenger");
-        m_subtitleLabel->setText("Безопасный анонимный чат");
+        m_subtitleLabel->setText("Secure Anonymous Chat");
     }
 }

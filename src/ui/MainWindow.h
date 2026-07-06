@@ -91,6 +91,7 @@ private:
 
     // Title Bar компоненты
     QWidget* m_titleBar;
+    QLabel* m_titleLabel;
     QPushButton* m_minimizeBtn;
     QPushButton* m_maximizeBtn;
     QPushButton* m_closeBtn;
@@ -118,6 +119,6 @@ private:
     bool m_isLoggedIn;
     bool m_isMaximized;
     
-    // Для перетаскивания окна
+    // Для перетаскивания
     QPoint m_dragPosition;
 };

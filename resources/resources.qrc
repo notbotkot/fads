@@ -1,60 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE RCC>
 <RCC version="1.0">
-    <!-- 
-    ============================================
-    RUPIE Messenger — Файл ресурсов Qt
-    ============================================
-    
-    Этот файл определяет ВСЕ ресурсы для встраивания
-    в исполняемый файл приложения.
-    
-    Использование в коде:
-    - ":/styles/dark_theme.qss"
-    - ":/translations/ru_RU.qm"
-    - ":/config/default_settings.json"
-    - ":/icons/app_icon.png"
-    - ":/images/logo.png"
-    - ":/sounds/message_received.wav"
-    ============================================
-    -->
-    
-    <!-- ==================== СТИЛИ ==================== -->
-    <qresource prefix="/styles">
-        <file>styles/dark_theme.qss</file>
-    </qresource>
-    
-    <!-- ==================== ПЕРЕВОДЫ ==================== -->
-    <qresource prefix="/translations">
-        <file>translations/en_US.qm</file>
-        <file>translations/ru_RU.qm</file>
-        <file>translations/zh_CN.qm</file>
-        <file>translations/de_DE.qm</file>
-        <file>translations/es_ES.qm</file>
-        <file>translations/fr_FR.qm</file>
-    </qresource>
-    
-    <!-- ==================== КОНФИГУРАЦИИ ==================== -->
-    <qresource prefix="/config">
-        <file>config/default_settings.json</file>
-    </qresource>
-    
-    <!-- ==================== ИКОНКИ ==================== -->
+    <!-- ============================================
+         RUPIE Messenger — Файл ресурсов Qt
+         ============================================
+         Использование в коде:
+         - ":/icons/app_icon.png"
+         - ":/images/default_avatar.png"
+         - ":/translations/ru_RU.qm"
+         - ":/styles/dark_theme.qss"
+         ============================================ -->
+
+    <!-- ==================== ИКОНКИ ПРИЛОЖЕНИЯ ==================== -->
     <qresource prefix="/icons">
-        <file>icons/app_icon.png</file>
-        <file>icons/app_icon.ico</file>
-        <file>icons/app_icon.icns</file>
+        <file alias="app_icon">icons/app_icon.png</file>
+        <file alias="app_icon_ico">icons/app_icon.ico</file>
+        <file alias="app_icon_icns">icons/app_icon.icns</file>
     </qresource>
-    
+
     <!-- ==================== ИЗОБРАЖЕНИЯ ==================== -->
     <qresource prefix="/images">
-        <file>images/default_avatar.png</file>
-        <file>images/logo.png</file>
+        <file alias="default_avatar">images/default_avatar.png</file>
+        <file alias="logo">images/logo.png</file>
     </qresource>
-    
+
+    <!-- ==================== СТИЛИ ==================== -->
+    <qresource prefix="/styles">
+        <file alias="dark_theme">styles/dark_theme.qss</file>
+    </qresource>
+
+    <!-- ==================== ПЕРЕВОДЫ ==================== -->
+    <qresource prefix="/translations">
+        <file alias="ru_RU">translations/ru_RU.qm</file>
+        <file alias="en_US">translations/en_US.qm</file>
+        <file alias="zh_CN">translations/zh_CN.qm</file>
+        <file alias="de_DE">translations/de_DE.qm</file>
+        <file alias="es_ES">translations/es_ES.qm</file>
+        <file alias="fr_FR">translations/fr_FR.qm</file>
+    </qresource>
+
+    <!-- ==================== КОНФИГУРАЦИИ ==================== -->
+    <qresource prefix="/config">
+        <file alias="default_settings">config/default_settings.json</file>
+    </qresource>
+
     <!-- ==================== ЗВУКИ ==================== -->
     <qresource prefix="/sounds">
-        <file>sounds/message_received.wav</file>
-        <file>sounds/message_sent.wav</file>
+        <file alias="message_received">sounds/message_received.wav</file>
+        <file alias="message_sent">sounds/message_sent.wav</file>
     </qresource>
 </RCC>

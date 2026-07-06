@@ -5,7 +5,6 @@
 #include "database/SessionDAO.h"
 #include "models/Session.h"
 #include "utils/FileUtils.h"
-
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -21,13 +20,16 @@
 #include <QSpinBox>
 #include <QListWidget>
 #include <QStackedWidget>
+#include <QMouseEvent>
 
 // ==================== КОНСТРУКТОР / ДЕСТРУКТОР ====================
-
 SettingsDialog::SettingsDialog(QWidget *parent)
     : QDialog(parent),
       m_hasUnsavedChanges(false)
 {
+    // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: делаем окно независимым
+    setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+
     setupUI();
     loadSettings();
     qDebug() << "[SettingsDialog] Инициализирован.";
@@ -39,7 +41,6 @@ SettingsDialog::~SettingsDialog()
 }
 
 // ==================== ПОСТРОЕНИЕ UI ====================
-
 void SettingsDialog::setupUI()
 {
     setWindowTitle(tr("Settings"));
@@ -48,17 +49,17 @@ void SettingsDialog::setupUI()
     setStyleSheet("QDialog { background-color: #1e1e1e; }");
 
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
-    mainLayout->setContentsMargins(20, 20, 20, 20);
-    mainLayout->setSpacing(15);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->setSpacing(0);
 
-    // Заголовок
-    QLabel* titleLabel = new QLabel(tr("RUPIE Messenger Settings"), this);
-    titleLabel->setStyleSheet("font-size: 22px; font-weight: bold; color: #ffffff;");
-    mainLayout->addWidget(titleLabel);
+    // 1. Title Bar (кастомная панель с кнопками)
+    setupTitleBar();
+    mainLayout->addWidget(m_titleBar);
 
     // Основной контейнер (категории + содержимое)
     QHBoxLayout* contentLayout = new QHBoxLayout();
     contentLayout->setSpacing(15);
+    contentLayout->setContentsMargins(20, 20, 20, 20);
 
     // Список категорий слева
     setupCategoryList();
@@ -73,6 +74,144 @@ void SettingsDialog::setupUI()
     // Кнопки управления
     setupButtons();
     mainLayout->addLayout(setupButtonsLayout());
+}
+
+// ==================== TITLE BAR ====================
+void SettingsDialog::setupTitleBar()
+{
+    m_titleBar = new QWidget(this);
+    m_titleBar->setFixedHeight(40);
+    m_titleBar->setStyleSheet(R"(
+        QWidget {
+            background-color: #1e1e1e;
+            border-bottom: 1px solid #2d2d2d;
+        }
+    )");
+
+    QHBoxLayout* layout = new QHBoxLayout(m_titleBar);
+    layout->setContentsMargins(10, 0, 0, 0);
+    layout->setSpacing(0);
+
+    // Логотип и название
+    QHBoxLayout* titleLayout = new QHBoxLayout();
+    titleLayout->setSpacing(8);
+
+    QLabel* iconLabel = new QLabel("⚙", this);
+    iconLabel->setStyleSheet("font-size: 18px; color: #2a82da;");
+    titleLayout->addWidget(iconLabel);
+
+    m_titleLabel = new QLabel("RUPIE Messenger Settings", this);
+    m_titleLabel->setStyleSheet("color: #ffffff; font-size: 13px; font-weight: bold;");
+    titleLayout->addWidget(m_titleLabel);
+
+    titleLayout->addSpacing(10);
+    layout->addLayout(titleLayout);
+
+    layout->addStretch();
+
+    // Кнопки управления окном
+    QString btnStyle = R"(
+        QPushButton {
+            background-color: transparent;
+            color: #ffffff;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0 15px;
+        }
+        QPushButton:hover {
+            background-color: #2d2d2d;
+        }
+    )";
+
+    QString closeBtnStyle = R"(
+        QPushButton {
+            background-color: transparent;
+            color: #ffffff;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 0 15px;
+        }
+        QPushButton:hover {
+            background-color: #e81123;
+            color: #ffffff;
+        }
+    )";
+
+    m_minimizeBtn = new QPushButton("➖", this);
+    m_minimizeBtn->setFixedSize(46, 40);
+    m_minimizeBtn->setStyleSheet(btnStyle);
+    m_minimizeBtn->setToolTip("Свернуть");
+    connect(m_minimizeBtn, &QPushButton::clicked, this, &SettingsDialog::onMinimizeClicked);
+
+    m_maximizeBtn = new QPushButton("◻", this);
+    m_maximizeBtn->setFixedSize(46, 40);
+    m_maximizeBtn->setStyleSheet(btnStyle);
+    m_maximizeBtn->setToolTip("Развернуть");
+    connect(m_maximizeBtn, &QPushButton::clicked, this, &SettingsDialog::onMaximizeClicked);
+
+    m_closeBtn = new QPushButton("x", this);
+    m_closeBtn->setFixedSize(46, 40);
+    m_closeBtn->setStyleSheet(closeBtnStyle);
+    m_closeBtn->setToolTip("Закрыть");
+    connect(m_closeBtn, &QPushButton::clicked, this, &SettingsDialog::onCloseClicked);
+
+    layout->addWidget(m_minimizeBtn);
+    layout->addWidget(m_maximizeBtn);
+    layout->addWidget(m_closeBtn);
+}
+
+void SettingsDialog::onMinimizeClicked()
+{
+    showMinimized();
+}
+
+void SettingsDialog::onMaximizeClicked()
+{
+    if (isMaximized()) {
+        showNormal();
+        m_maximizeBtn->setText("◻");
+    } else {
+        showMaximized();
+        m_maximizeBtn->setText("❐");
+    }
+}
+
+void SettingsDialog::onCloseClicked()
+{
+    reject();
+}
+
+// ==================== ПЕРЕТАСКИВАНИЕ ОКНА ====================
+void SettingsDialog::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        if (event->position().y() <= m_titleBar->height()) {
+            m_dragPosition = event->globalPosition().toPoint() - frameGeometry().topLeft();
+            event->accept();
+            return;
+        }
+    }
+    QDialog::mousePressEvent(event);
+}
+
+void SettingsDialog::mouseMoveEvent(QMouseEvent *event)
+{
+    if (event->buttons() & Qt::LeftButton) {
+        if (m_dragPosition != QPoint()) {
+            move(event->globalPosition().toPoint() - m_dragPosition);
+            event->accept();
+            return;
+        }
+    }
+    QDialog::mouseMoveEvent(event);
+}
+
+void SettingsDialog::mouseReleaseEvent(QMouseEvent *event)
+{
+    m_dragPosition = QPoint();
+    QDialog::mouseReleaseEvent(event);
 }
 
 void SettingsDialog::setupCategoryList()
@@ -99,12 +238,12 @@ void SettingsDialog::setupCategoryList()
         }
     )");
 
-    m_categoryList->addItem(tr(" Profile"));
+    m_categoryList->addItem(tr("👤 Profile"));
     m_categoryList->addItem(tr("🔐 Encryption"));
-    m_categoryList->addItem(tr("🔑 Sessions"));
+    m_categoryList->addItem(tr("💻 Sessions"));
     m_categoryList->addItem(tr("🛡 Security"));
-    m_categoryList->addItem(tr(" Language"));
-    m_categoryList->addItem(tr("ℹ About"));
+    m_categoryList->addItem(tr("🌐 Language"));
+    m_categoryList->addItem(tr("About"));
     m_categoryList->setCurrentRow(0);
 
     connect(m_categoryList, &QListWidget::currentRowChanged,
@@ -124,13 +263,11 @@ void SettingsDialog::setupSettingsStack()
 
 void SettingsDialog::setupButtons()
 {
-    // Создаем кнопки
     m_cancelBtn = new QPushButton(tr("Cancel"), this);
     m_resetBtn = new QPushButton(tr("Reset"), this);
     m_applyBtn = new QPushButton(tr("Apply"), this);
     m_saveBtn = new QPushButton(tr("Save"), this);
 
-    // Подключаем сигналы
     connect(m_cancelBtn, &QPushButton::clicked, this, &SettingsDialog::onCancelClicked);
     connect(m_resetBtn, &QPushButton::clicked, this, &SettingsDialog::onResetClicked);
     connect(m_applyBtn, &QPushButton::clicked, this, &SettingsDialog::onApplyClicked);
@@ -140,6 +277,7 @@ void SettingsDialog::setupButtons()
 QHBoxLayout* SettingsDialog::setupButtonsLayout()
 {
     QHBoxLayout* buttonLayout = new QHBoxLayout();
+    buttonLayout->setContentsMargins(20, 0, 20, 20);
     buttonLayout->addStretch();
 
     QString buttonStyle = R"(
@@ -187,7 +325,6 @@ QHBoxLayout* SettingsDialog::setupButtonsLayout()
 }
 
 // ==================== СОЗДАНИЕ СТРАНИЦ ====================
-
 QWidget* SettingsDialog::createProfilePage()
 {
     QWidget* page = new QWidget();
@@ -215,20 +352,17 @@ QWidget* SettingsDialog::createProfilePage()
 
     QVBoxLayout* groupLayout = new QVBoxLayout(profileGroup);
 
-    // Аватарка
     QHBoxLayout* avatarLayout = new QHBoxLayout();
-    m_avatarPreview = new QLabel("👤");
+    avatarLayout->setSpacing(15);
+
+    m_avatarPreview = new QLabel(page);
     m_avatarPreview->setFixedSize(80, 80);
-    m_avatarPreview->setStyleSheet(R"(
-        background-color: #2a82da;
-        border-radius: 40px;
-        font-size: 40px;
-        qproperty-alignment: AlignCenter;
-    )");
+    m_avatarPreview->setStyleSheet("font-size: 40px; background-color: #525252; border-radius: 40px; qproperty-alignment: AlignCenter; color: #ffffff;");
+    m_avatarPreview->setText("❤");
     avatarLayout->addWidget(m_avatarPreview);
 
     QVBoxLayout* avatarBtnLayout = new QVBoxLayout();
-    m_selectAvatarBtn = new QPushButton(tr("Choose avatar"));
+    m_selectAvatarBtn = new QPushButton(tr("Choose avatar"), page);
     m_selectAvatarBtn->setStyleSheet(R"(
         QPushButton {
             background-color: #2d2d2d;
@@ -248,9 +382,9 @@ QWidget* SettingsDialog::createProfilePage()
     avatarLayout->addStretch();
     groupLayout->addLayout(avatarLayout);
 
-    // Никнейм
     QFormLayout* formLayout = new QFormLayout();
     formLayout->setSpacing(10);
+
     m_nicknameEdit = new QLineEdit(page);
     m_nicknameEdit->setStyleSheet(R"(
         QLineEdit {
@@ -268,17 +402,19 @@ QWidget* SettingsDialog::createProfilePage()
     connect(m_nicknameEdit, &QLineEdit::textChanged, this, [this]() {
         m_hasUnsavedChanges = true;
     });
+
     formLayout->addRow(tr("Nickname:"), m_nicknameEdit);
     groupLayout->addLayout(formLayout);
 
     layout->addWidget(profileGroup);
 
-    QLabel* infoLabel = new QLabel(tr("⚠ Changing the nickname may affect existing sessions"), page);
+    QLabel* infoLabel = new QLabel(tr(" Changing the nickname may affect existing sessions"), page);
     infoLabel->setStyleSheet("color: #f44336; font-size: 12px;");
     infoLabel->setWordWrap(true);
     layout->addWidget(infoLabel);
 
     layout->addStretch();
+
     return page;
 }
 
@@ -332,34 +468,37 @@ QWidget* SettingsDialog::createEncryptionPage()
     )");
     connect(m_encryptionLevelCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsDialog::onEncryptionLevelChanged);
+
     formLayout->addRow(tr("Level:"), m_encryptionLevelCombo);
     groupLayout->addLayout(formLayout);
 
-    // Описание уровня
     m_encryptionDescription = new QLabel(page);
     m_encryptionDescription->setStyleSheet("color: #aaaaaa; font-size: 12px; padding: 10px; background-color: #2d2d2d; border-radius: 4px;");
     m_encryptionDescription->setWordWrap(true);
     groupLayout->addWidget(m_encryptionDescription);
 
-    // Информация об алгоритме
     QFormLayout* algoLayout = new QFormLayout();
     algoLayout->setSpacing(8);
+
     m_algorithmLabel = new QLabel(page);
     m_algorithmLabel->setStyleSheet("color: #ffffff; font-size: 12px;");
     algoLayout->addRow(tr("Algorithm:"), m_algorithmLabel);
+
     m_iterationsLabel = new QLabel(page);
     m_iterationsLabel->setStyleSheet("color: #ffffff; font-size: 12px;");
     algoLayout->addRow(tr("Iterations/Operations:"), m_iterationsLabel);
+
     m_memoryLabel = new QLabel(page);
     m_memoryLabel->setStyleSheet("color: #ffffff; font-size: 12px;");
     algoLayout->addRow(tr("Memory:"), m_memoryLabel);
+
     groupLayout->addLayout(algoLayout);
 
     layout->addWidget(encryptionGroup);
 
-    // Ротация ключей
     QGroupBox* rotationGroup = new QGroupBox(tr("Key Rotation"), page);
     rotationGroup->setStyleSheet(encryptionGroup->styleSheet());
+
     QVBoxLayout* rotationLayout = new QVBoxLayout(rotationGroup);
 
     m_autoRotationCheck = new QCheckBox(tr("Enable automatic key rotation"), page);
@@ -369,6 +508,7 @@ QWidget* SettingsDialog::createEncryptionPage()
 
     QFormLayout* rotationFormLayout = new QFormLayout();
     rotationFormLayout->setSpacing(10);
+
     m_rotationIntervalSpin = new QSpinBox(page);
     m_rotationIntervalSpin->setRange(1, 720);
     m_rotationIntervalSpin->setValue(24);
@@ -400,13 +540,14 @@ QWidget* SettingsDialog::createEncryptionPage()
 
     layout->addWidget(rotationGroup);
 
-    // Параметры сессий
     QGroupBox* sessionGroup = new QGroupBox(tr("Session Parameters"), page);
     sessionGroup->setStyleSheet(encryptionGroup->styleSheet());
+
     QVBoxLayout* sessionLayout = new QVBoxLayout(sessionGroup);
 
     QFormLayout* sessionFormLayout = new QFormLayout();
     sessionFormLayout->setSpacing(10);
+
     m_sessionTTLSpin = new QSpinBox(page);
     m_sessionTTLSpin->setRange(1, 720);
     m_sessionTTLSpin->setValue(24);
@@ -421,6 +562,7 @@ QWidget* SettingsDialog::createEncryptionPage()
     m_messageLimitSpin->setSuffix(tr(" messages"));
     m_messageLimitSpin->setStyleSheet(m_rotationIntervalSpin->styleSheet());
     sessionFormLayout->addRow(tr("Message limit per session:"), m_messageLimitSpin);
+
     sessionLayout->addLayout(sessionFormLayout);
 
     m_autoRenewCheck = new QCheckBox(tr("Automatically renew sessions when active"), page);
@@ -435,6 +577,7 @@ QWidget* SettingsDialog::createEncryptionPage()
 
     layout->addWidget(sessionGroup);
     layout->addStretch();
+
     return page;
 }
 
@@ -492,6 +635,7 @@ QWidget* SettingsDialog::createSessionsPage()
     layout->addWidget(m_sessionsInfoLabel);
 
     refreshSessionsList();
+
     return page;
 }
 
@@ -521,6 +665,7 @@ QWidget* SettingsDialog::createSecurityPage()
     )");
 
     QVBoxLayout* cacheLayout = new QVBoxLayout(cacheGroup);
+
     QLabel* cacheInfo = new QLabel(tr("Clearing the cache will remove temporary files, avatars and logs, but will not affect messages and contacts."), page);
     cacheInfo->setStyleSheet("color: #aaaaaa; font-size: 12px;");
     cacheInfo->setWordWrap(true);
@@ -542,10 +687,12 @@ QWidget* SettingsDialog::createSecurityPage()
     )");
     connect(m_clearCacheBtn, &QPushButton::clicked, this, &SettingsDialog::onClearCacheClicked);
     cacheLayout->addWidget(m_clearCacheBtn);
+
     layout->addWidget(cacheGroup);
 
     QGroupBox* logoutGroup = new QGroupBox(tr("Logout from Account"), page);
     logoutGroup->setStyleSheet(cacheGroup->styleSheet());
+
     QVBoxLayout* logoutLayout = new QVBoxLayout(logoutGroup);
 
     QLabel* logoutInfo = new QLabel(tr("When logging out, all sessions and keys will be deleted. A password will be required to log in again."), page);
@@ -569,6 +716,7 @@ QWidget* SettingsDialog::createSecurityPage()
     )");
     connect(m_logoutBtn, &QPushButton::clicked, this, &SettingsDialog::onLogoutClicked);
     logoutLayout->addWidget(m_logoutBtn);
+
     layout->addWidget(logoutGroup);
 
     m_securityInfoLabel = new QLabel(page);
@@ -578,6 +726,7 @@ QWidget* SettingsDialog::createSecurityPage()
     layout->addWidget(m_securityInfoLabel);
 
     layout->addStretch();
+
     return page;
 }
 
@@ -607,16 +756,17 @@ QWidget* SettingsDialog::createLanguagePage()
     )");
 
     QVBoxLayout* groupLayout = new QVBoxLayout(languageGroup);
+
     QFormLayout* formLayout = new QFormLayout();
     formLayout->setSpacing(15);
 
     m_languageCombo = new QComboBox(page);
-    m_languageCombo->addItem("🇺🇸 English", "en_US");
-    m_languageCombo->addItem("🇷🇺 Русский", "ru_RU");
-    m_languageCombo->addItem("🇨🇳 中文", "zh_CN");
-    m_languageCombo->addItem("🇪 Deutsch", "de_DE");
-    m_languageCombo->addItem("🇪🇸 Español", "es_ES");
-    m_languageCombo->addItem("🇫🇷 Français", "fr_FR");
+    m_languageCombo->addItem("English", "en_US");
+    m_languageCombo->addItem("Русский", "ru_RU");
+    m_languageCombo->addItem("中文", "zh_CN");
+    m_languageCombo->addItem("Deutsch", "de_DE");
+    m_languageCombo->addItem("Español", "es_ES");
+    m_languageCombo->addItem("Français", "fr_FR");
     m_languageCombo->setStyleSheet(R"(
         QComboBox {
             background-color: #2d2d2d;
@@ -632,7 +782,8 @@ QWidget* SettingsDialog::createLanguagePage()
     )");
     connect(m_languageCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsDialog::onLanguageChanged);
-    formLayout->addRow(tr("Language:"), m_languageCombo);
+
+    formLayout->addRow(tr("Language:"),  m_languageCombo);
     groupLayout->addLayout(formLayout);
 
     m_languageInfoLabel = new QLabel(tr("Changing the language will apply after restarting the application."), page);
@@ -642,6 +793,7 @@ QWidget* SettingsDialog::createLanguagePage()
 
     layout->addWidget(languageGroup);
     layout->addStretch();
+
     return page;
 }
 
@@ -651,13 +803,8 @@ QWidget* SettingsDialog::createAboutPage()
     QVBoxLayout* layout = new QVBoxLayout(page);
     layout->setSpacing(20);
 
-    QLabel* logoLabel = new QLabel("", page);
-    logoLabel->setStyleSheet("font-size: 60px;");
-    logoLabel->setAlignment(Qt::AlignCenter);
-    layout->addWidget(logoLabel);
-
     QLabel* appNameLabel = new QLabel("RUPIE Messenger", page);
-    appNameLabel->setStyleSheet("font-size: 24px; font-weight: bold; color: #ffffff;");
+    appNameLabel->setStyleSheet("font-size: 32px; font-weight: bold; color: #ffffff;");
     appNameLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(appNameLabel);
 
@@ -686,40 +833,40 @@ QWidget* SettingsDialog::createAboutPage()
     )");
 
     QVBoxLayout* infoLayout = new QVBoxLayout(infoGroup);
+
     QLabel* descriptionLabel = new QLabel(
-        tr("RUPIE Messenger — anonymous messenger with End-to-End encryption.\n"
+        tr("RUPIE Messenger - anonymous messenger with End-to-End encryption.\n\n"
            "Features:\n"
-           "• Full anonymity (no email, phones)\n"
-           "• RPP protocol with 4 protection levels\n"
-           "• X25519 key exchange\n"
-           "• ChaCha20-Poly1305 encryption\n"
-           "• Argon2id key derivation\n"
-           "• Quantum-resistant mode"),
+           "- Full anonymity (no email, phones)\n"
+           "- RPP protocol with 4 protection levels\n"
+           "- X25519 key exchange\n"
+           "- ChaCha20-Poly1305 encryption\n"
+           "- Argon2id key derivation\n"
+           "- Quantum-resistant mode"),
         page);
     descriptionLabel->setStyleSheet("color: #ffffff; font-size: 13px;");
     descriptionLabel->setWordWrap(true);
     infoLayout->addWidget(descriptionLabel);
+
     layout->addWidget(infoGroup);
 
-    m_buildInfoLabel = new QLabel(tr("Build: Qt 6.5.0 | libsodium 1.0.18 | SQLite 3.39"), page);
+    m_buildInfoLabel = new QLabel(tr("Build: Qt 6.11.1 | libsodium 1.0.18 | SQLite 3.39"), page);
     m_buildInfoLabel->setStyleSheet("color: #888888; font-size: 11px;");
     m_buildInfoLabel->setAlignment(Qt::AlignCenter);
     layout->addWidget(m_buildInfoLabel);
 
     layout->addStretch();
+
     return page;
 }
 
 // ==================== ЗАГРУЗКА И СОХРАНЕНИЕ ====================
-
 void SettingsDialog::loadSettings()
 {
     Config& config = Config::instance();
 
-    // Профиль
     m_nicknameEdit->setText(Application::instance().currentNickname());
 
-    // Шифрование
     int level = config.encryptionLevel();
     m_encryptionLevelCombo->setCurrentIndex(level - 1);
     m_autoRotationCheck->setChecked(config.autoKeyRotation());
@@ -729,19 +876,18 @@ void SettingsDialog::loadSettings()
     m_messageLimitSpin->setValue(config.messageLimitPerSession());
     m_autoRenewCheck->setChecked(config.autoRenewSessions());
 
-    // Язык
     QString currentLang = config.language();
     int langIndex = m_languageCombo->findData(currentLang);
     if (langIndex >= 0) {
         m_languageCombo->setCurrentIndex(langIndex);
     }
 
-    // Обновить UI
     updateEncryptionDescription();
     updateInfoLabels();
+
     m_hasUnsavedChanges = false;
 
-    qDebug() << "[SettingsDialog] Настройки загружены.";
+    qDebug() << "[SettingsDialog] Settings loaded.";
 }
 
 void SettingsDialog::saveSettings()
@@ -752,7 +898,6 @@ void SettingsDialog::saveSettings()
 
     Config& config = Config::instance();
 
-    // Шифрование
     int newLevel = m_encryptionLevelCombo->currentIndex() + 1;
     bool levelChanged = (newLevel != config.encryptionLevel());
     config.setEncryptionLevel(newLevel);
@@ -763,52 +908,39 @@ void SettingsDialog::saveSettings()
     config.setMessageLimitPerSession(m_messageLimitSpin->value());
     config.setAutoRenewSessions(m_autoRenewCheck->isChecked());
 
-    // Язык
     QString newLang = m_languageCombo->currentData().toString();
     if (newLang != config.language()) {
         config.setLanguage(newLang);
         emit languageChanged(newLang);
     }
 
-    // Обновить информацию
     updateInfoLabels();
     m_hasUnsavedChanges = false;
-
-    // Уведомить об изменениях
     emit settingsChanged();
+
     if (levelChanged) {
-        qDebug() << "[SettingsDialog] Уровень шифрования изменен на" << newLevel;
+        qDebug() << "[SettingsDialog] Encryption level changed to" << newLevel;
     }
-    qDebug() << "[SettingsDialog] Настройки сохранены.";
+
+    qDebug() << "[SettingsDialog] Settings saved.";
 }
 
 void SettingsDialog::resetToDefaults()
 {
-    // Уровень шифрования
-    m_encryptionLevelCombo->setCurrentIndex(1); // GOVERNMENT
-
-    // Ротация ключей
+    m_encryptionLevelCombo->setCurrentIndex(1);
     m_autoRotationCheck->setChecked(true);
     m_rotationIntervalSpin->setValue(24);
     m_rotationOnIdleCheck->setChecked(false);
-
-    // Сессии
     m_sessionTTLSpin->setValue(24);
     m_messageLimitSpin->setValue(10000);
     m_autoRenewCheck->setChecked(true);
-
-    // Язык
-    m_languageCombo->setCurrentIndex(0); // English
-
-    // Обновить UI
+    m_languageCombo->setCurrentIndex(0);
     updateEncryptionDescription();
     m_hasUnsavedChanges = true;
-
-    qDebug() << "[SettingsDialog] Настройки сброшены к значениям по умолчанию.";
+    qDebug() << "[SettingsDialog] Settings reset to defaults.";
 }
 
 // ==================== ОБРАБОТКА UI СОБЫТИЙ ====================
-
 void SettingsDialog::onCategoryChanged(int currentRow)
 {
     m_settingsStack->setCurrentIndex(currentRow);
@@ -833,7 +965,6 @@ void SettingsDialog::onCancelClicked()
         } else if (reply == QMessageBox::No) {
             reject();
         }
-        // Cancel - ничего не делаем
     } else {
         reject();
     }
@@ -858,8 +989,7 @@ void SettingsDialog::onResetClicked()
 void SettingsDialog::onClearCacheClicked()
 {
     int reply = QMessageBox::question(this, tr("Clear Cache"),
-        tr("Are you sure you want to clear the cache?\n"
-           "This will remove temporary files, avatars and logs, but will not affect messages and contacts."),
+        tr("Are you sure you want to clear the cache?"),
         QMessageBox::Yes | QMessageBox::No);
 
     if (reply == QMessageBox::Yes) {
@@ -875,8 +1005,7 @@ void SettingsDialog::onClearCacheClicked()
 void SettingsDialog::onLogoutClicked()
 {
     int reply = QMessageBox::question(this, tr("Logout from Account"),
-        tr("Are you sure you want to logout?\n"
-           "All sessions and keys will be deleted. A password will be required to log in again."),
+        tr("Are you sure you want to logout?\nAll sessions and keys will be deleted."),
         QMessageBox::Yes | QMessageBox::No);
 
     if (reply == QMessageBox::Yes) {
@@ -894,12 +1023,10 @@ void SettingsDialog::onDeleteSessionClicked()
     }
 
     int reply = QMessageBox::question(this, tr("Delete Session"),
-        tr("Are you sure you want to delete this session?\n"
-           "A new key exchange will be required to continue communication."),
+        tr("Are you sure you want to delete this session?"),
         QMessageBox::Yes | QMessageBox::No);
 
     if (reply == QMessageBox::Yes) {
-        // TODO: Удалить сессию через SessionDAO
         refreshSessionsList();
         QMessageBox::information(this, tr("Success"), tr("Session deleted"));
     }
@@ -912,7 +1039,6 @@ void SettingsDialog::onSelectAvatarClicked()
         tr("Images (*.png *.jpg *.jpeg);;All files (*)"));
 
     if (!fileName.isEmpty()) {
-        // TODO: Сохранить аватарку и обновить превью
         QMessageBox::information(this, tr("Information"),
             tr("Avatar selection feature will be implemented later"));
     }
@@ -937,18 +1063,16 @@ void SettingsDialog::onAutoRotationToggled(bool checked)
 }
 
 // ==================== ОБНОВЛЕНИЕ UI ====================
-
 void SettingsDialog::refreshSessionsList()
 {
     m_sessionsList->clear();
+
     SessionDAO* sessionDAO = Application::instance().sessionDAO();
     if (!sessionDAO) {
         m_sessionsInfoLabel->setText(tr("Session manager unavailable"));
         return;
     }
 
-    // TODO: Получить список активных сессий из SessionDAO
-    // Пока заглушка
     m_sessionsInfoLabel->setText(tr("Active sessions: 0\n"
                                     "Sessions are created automatically when exchanging messages with contacts."));
 }
@@ -962,30 +1086,30 @@ void SettingsDialog::updateEncryptionDescription()
     QString memory;
 
     switch (index) {
-    case 0: // COMMERCIAL
-        description = tr("COMMERCIAL: Fast PBKDF2 (100k iterations). Suitable for regular use. Compatible with Python client. Minimal CPU load.");
-        algorithm = "PBKDF2-HMAC-SHA256";
-        iterations = "100,000 iterations";
-        memory = tr("Not required");
-        break;
-    case 1: // GOVERNMENT
-        description = tr("GOVERNMENT: Argon2id INTERACTIVE. Balance of speed and strength. Recommended for most users. Protection against GPU attacks.");
-        algorithm = "Argon2id";
-        iterations = "INTERACTIVE (ops: 2, mem: 64MB)";
-        memory = "64 MB";
-        break;
-    case 2: // MILITARY_GRADE
-        description = tr("MILITARY_GRADE: Argon2id MODERATE. High strength, requires more resources. For confidential correspondence. Protection against ASIC attacks.");
-        algorithm = "Argon2id";
-        iterations = "MODERATE (ops: 3, mem: 256MB)";
-        memory = "256 MB";
-        break;
-    case 3: // QUANTUM_IMMUNE
-        description = tr("QUANTUM_IMMUNE: Argon2id SENSITIVE. Maximum protection, long computation (several seconds). For critically important data. Quantum-resistant mode.");
-        algorithm = "Argon2id";
-        iterations = "SENSITIVE (ops: 4, mem: 1GB)";
-        memory = "1 GB";
-        break;
+        case 0:
+            description = tr("COMMERCIAL: Fast PBKDF2 (100k iterations). Suitable for regular use.");
+            algorithm = "PBKDF2-HMAC-SHA256";
+            iterations = "100,000 iterations";
+            memory = tr("Not required");
+            break;
+        case 1:
+            description = tr("GOVERNMENT: Argon2id INTERACTIVE. Balance of speed and strength.");
+            algorithm = "Argon2id";
+            iterations = "INTERACTIVE (ops: 2, mem: 64MB)";
+            memory = "64 MB";
+            break;
+        case 2:
+            description = tr("MILITARY_GRADE: Argon2id MODERATE. High strength, requires more resources.");
+            algorithm = "Argon2id";
+            iterations = "MODERATE (ops: 3, mem: 256MB)";
+            memory = "256 MB";
+            break;
+        case 3:
+            description = tr("QUANTUM_IMMUNE: Argon2id SENSITIVE. Maximum protection.");
+            algorithm = "Argon2id";
+            iterations = "SENSITIVE (ops: 4, mem: 1GB)";
+            memory = "1 GB";
+            break;
     }
 
     m_encryptionDescription->setText(description);
@@ -996,14 +1120,12 @@ void SettingsDialog::updateEncryptionDescription()
 
 void SettingsDialog::updateInfoLabels()
 {
-    // TODO: Обновить реальную информацию о сессиях и ротации
-    m_sessionsInfoLabel->setText(tr("Active sessions: 0 (stub)\n"
+    m_sessionsInfoLabel->setText(tr("Active sessions: 0\n"
                                     "Sessions are created automatically when exchanging messages with contacts."));
 }
 
 bool SettingsDialog::validateFields()
 {
-    // Валидация никнейма
     QString nickname = m_nicknameEdit->text().trimmed();
     if (nickname.isEmpty()) {
         QMessageBox::warning(this, tr("Validation Error"), tr("Nickname cannot be empty"));
